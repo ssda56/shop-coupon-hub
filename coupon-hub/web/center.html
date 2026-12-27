@@ -3,26 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="Coupon Center 用户领券中心：领取优惠券，查看我的优惠券。" />
-  <title>领券中心 · Coupon Center</title>
+  <meta name="description" content="Coupon Hub 领券中心：浏览适用优惠券、查看门槛并领取，返回商城结算使用。" />
+  <title>领券中心 · Coupon Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           colors: {
-            canvas: "#FFFFFF",
-            surface: "#F7F7F7",
-            ink: "#191919",
-            brand: "#3665F3",
-            deal: "#E53238",
-            dealSoft: "#FFF1F2",
+            bg: "#F5F6F9",
+            panel: "#FFFFFF",
+            ink: "#172032",
+            muted: "#59657A",
+            line: "#DEE3EC",
+            brand: "#2C52DE",
+            brandHover: "#2143C2",
+            faceBg: "#FFEFEA",
+            faceInk: "#B63719",
+            success: "#097254",
+            successBg: "#EAF7F2",
+            danger: "#B42318",
+            dangerBg: "#FEF3F2",
+            warn: "#B54708",
           },
           fontFamily: {
-            sans: ["Inter", '"PingFang SC"', '"Microsoft YaHei"', "sans-serif"],
+            sans: [
+              "-apple-system",
+              "BlinkMacSystemFont",
+              '"Segoe UI"',
+              '"PingFang SC"',
+              '"Hiragino Sans GB"',
+              '"Microsoft YaHei"',
+              "sans-serif",
+            ],
           },
           boxShadow: {
-            ticket: "0 10px 30px rgba(25, 25, 25, 0.08)",
+            card: "0 2px 6px rgba(18, 36, 68, 0.04)",
+            cardHover: "0 8px 20px rgba(18, 36, 68, 0.07)",
+            toast: "0 10px 28px rgba(23, 32, 50, 0.16)",
           },
         },
       },
@@ -30,147 +48,416 @@
   </script>
   <style>
     :root {
-      --canvas: #FFFFFF;
-      --surface: #F7F7F7;
-      --ink: #191919;
-      --brand: #3665F3;
-      --deal: #E53238;
-      --deal-soft: #FFF1F2;
+      --bg: #F5F6F9;
+      --panel: #FFFFFF;
+      --ink: #172032;
+      --ink-secondary: #59657A;
+      --border: #DEE3EC;
+      --brand: #2C52DE;
+      --brand-hover: #2143C2;
+      --face-bg: #FFEFEA;
+      --face-ink: #B63719;
+      --face-divider: #EAC9C0;
+      --success: #097254;
+      --success-bg: #EAF7F2;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --warn: #B54708;
     }
-    html { scroll-behavior: smooth; }
-    body { font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; overflow-x: hidden; }
-    [hidden] { display: none !important; }
 
-    .tab-button { position: relative; border-bottom: 2px solid transparent; padding: 0.75rem 0.25rem; font-size: 1rem; font-weight: 600; color: rgba(25, 25, 25, 0.55); transition: color 160ms ease, border-color 160ms ease; }
-    .tab-button:hover { color: #191919; }
-    .tab-button[aria-selected="true"] { color: #191919; border-bottom-color: #3665F3; }
-    .tab-button:focus-visible { outline: 2px solid #3665F3; outline-offset: 2px; border-radius: 4px; }
-
-    .ticket-card { position: relative; }
-    .ticket-face { width: 6.25rem; flex: 0 0 6.25rem; }
-    .ticket-face[data-tone="deal"] { background-color: var(--deal); background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)); }
-    .ticket-face[data-tone="brand"] { background-color: var(--brand); background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0)); }
-    .ticket-face::after { content: ""; position: absolute; right: 0; top: 0.75rem; bottom: 0.75rem; border-right: 1px dashed rgba(255, 255, 255, 0.55); }
-    .ticket-card::before,
-    .ticket-card::after { content: ""; position: absolute; left: 6.25rem; z-index: 3; width: 1.25rem; height: 1.25rem; border-radius: 9999px; background: var(--canvas); box-shadow: 0 0 0 1px rgba(25, 25, 25, 0.08); transform: translateX(-50%); pointer-events: none; }
-    .ticket-card::before { top: -0.625rem; }
-    .ticket-card::after { bottom: -0.625rem; }
-    @media (min-width: 640px) {
-      .ticket-face { width: 8.5rem; flex-basis: 8.5rem; }
-      .ticket-card::before, .ticket-card::after { left: 8.5rem; }
+    html {
+      scroll-behavior: smooth;
     }
-    #toast-box[data-tone="success"] { background: #3665F3; }
-    #toast-box[data-tone="error"] { background: #E53238; }
-    #toast-box[data-tone="info"] { background: #191919; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1100px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    @media (max-width: 340px) {
+      .page-shell {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 26px;
+      border-radius: 6px;
+      background-color: var(--brand);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      transform: rotate(-6deg);
+      -webkit-mask:
+        radial-gradient(circle at left, transparent 3px, #000 3.5px) left / 51% 100% no-repeat,
+        radial-gradient(circle at right, transparent 3px, #000 3.5px) right / 51% 100% no-repeat;
+      mask:
+        radial-gradient(circle at left, transparent 3px, #000 3.5px) left / 51% 100% no-repeat,
+        radial-gradient(circle at right, transparent 3px, #000 3.5px) right / 51% 100% no-repeat;
+    }
+
+    .tab-button {
+      position: relative;
+      padding: 10px 2px 11px;
+      font-size: 14px;
+      line-height: 22px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      border-bottom: 2.5px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .tab-button:hover {
+      color: var(--ink);
+    }
+
+    .tab-button[aria-selected="true"] {
+      color: var(--brand);
+      border-bottom-color: var(--brand);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .ticket-card {
+      position: relative;
+      display: flex;
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(18, 36, 68, 0.04);
+      overflow: hidden;
+      transition: box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .ticket-card:hover {
+      border-color: #CBD3E2;
+      box-shadow: 0 8px 20px rgba(18, 36, 68, 0.07);
+    }
+
+    .ticket-face {
+      position: relative;
+      flex: 0 0 29%;
+      min-width: 104px;
+      max-width: 152px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 10px;
+      text-align: center;
+      background-color: var(--face-bg);
+      color: var(--face-ink);
+      border-right: 1px dashed var(--face-divider);
+    }
+
+    .ticket-face[data-muted="true"] {
+      background-color: #F3F5F8;
+      color: #6B768B;
+      border-right-color: #D7DDE8;
+    }
+
+    .ticket-face::before,
+    .ticket-face::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .ticket-face::before {
+      top: -9px;
+    }
+
+    .ticket-face::after {
+      bottom: -9px;
+    }
+
+    .ticket-details summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    .ticket-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .ticket-details[open] .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    .skeleton-pulse {
+      animation: skeletonPulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes skeletonPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    #toast-box[data-tone="success"] {
+      background-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    #toast-box[data-tone="error"] {
+      background-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    #toast-box[data-tone="info"] {
+      background-color: var(--ink);
+      color: #FFFFFF;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen overflow-x-hidden bg-canvas font-sans text-ink antialiased">
-  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-white">跳到主要内容</a>
+<body class="min-h-screen bg-bg text-ink antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white">跳到主要内容</a>
 
-  <header class="sticky top-0 z-40 border-b border-ink/10 bg-canvas/95 backdrop-blur">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-6">
-      <div class="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-        <h1 class="min-w-0 truncate text-base font-bold tracking-tight sm:text-xl"><span class="sm:hidden">🎟️ 领券中心</span><span class="hidden sm:inline">🎟️ Coupon Center · 领券中心</span></h1>
-        <a id="back-to-shop" href="/" class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-ink/15 bg-white px-2 py-1.5 text-xs font-medium text-ink transition hover:border-brand hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30 sm:px-3 sm:text-sm">← 返回商城</a>
-        <a id="dev-console-link" href="/" aria-label="开发者演示台" class="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-ink/15 px-2 py-1.5 text-xs font-medium text-ink transition hover:border-brand hover:text-brand sm:px-3 sm:text-sm"><span class="sm:hidden">🔧 演示台</span><span class="hidden sm:inline">🔧 开发者演示台</span></a>
+  <header class="sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur">
+    <div class="page-shell flex h-14 items-center justify-between gap-3">
+      <div class="flex min-w-0 items-center gap-2.5">
+        <span class="brand-mark shrink-0" aria-hidden="true">%</span>
+        <span class="truncate text-[17px] font-bold tracking-tight text-ink">Coupon Hub</span>
       </div>
-      <div class="order-3 flex w-full items-center justify-between gap-2 sm:order-none sm:ml-auto sm:w-auto sm:justify-start">
-        <span id="user-status-badge" class="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-ink/10 bg-surface px-3 py-1.5 text-xs font-medium text-ink/70" aria-live="polite">未登录 · 仅浏览</span>
-        <a id="user-login-link" href="/" data-use-link="true" class="inline-flex min-h-[38px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand/90">去商城登录</a>
-      </div>
+      <a id="back-to-shop" href="/" class="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-[10px] border border-line bg-panel px-3 py-1.5 text-[13px] font-medium text-ink transition hover:border-brand hover:text-brand">
+        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 3.5L5.5 8l4.5 4.5" />
+        </svg>
+        <span>返回商城</span>
+      </a>
     </div>
   </header>
 
-  <main id="main" class="mx-auto w-full max-w-7xl px-4 pb-16 pt-6 sm:px-6">
-    <section class="relative overflow-hidden rounded-3xl bg-dealSoft px-4 py-6 sm:px-10 sm:py-10">
-      <span aria-hidden="true" class="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-deal/10"></span>
-      <span aria-hidden="true" class="pointer-events-none absolute -bottom-24 right-24 h-40 w-40 rounded-full bg-brand/10"></span>
-      <div class="relative max-w-2xl">
-        <p class="text-xs font-bold tracking-[0.2em] text-deal">领券中心</p>
-        <h2 id="hero-title" class="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">好券随心领，下单更划算</h2>
-        <p class="mt-2 text-sm leading-relaxed text-ink/60">挑选心仪优惠券，领取成功后可在「我的优惠券」中查看，到商城结算时自动抵扣。</p>
+  <main id="main" class="page-shell pb-12 pt-4 sm:pt-6">
+    <section aria-labelledby="hero-title" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1.5">
+      <div class="min-w-0">
+        <h1 id="hero-title" class="text-[24px] font-bold leading-[32px] tracking-tight text-ink sm:text-[30px] sm:leading-[40px]">领券中心</h1>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-[13px] leading-5">
+        <span id="user-status-badge" class="inline-flex items-center rounded-full bg-panel px-2.5 py-0.5 text-[13px] font-medium text-muted ring-1 ring-line" aria-live="polite">未登录 · 仅浏览</span>
+        <a id="user-login-link" href="/" data-use-link="true" class="font-medium text-brand hover:underline">去商城登录</a>
       </div>
     </section>
 
-    <div class="mt-8 flex flex-col gap-2 border-b border-ink/10 sm:flex-row sm:items-center sm:justify-between">
-      <div role="tablist" aria-label="优惠券中心导航" class="flex items-center gap-5">
-        <button id="tab-center" role="tab" type="button" aria-selected="true" aria-controls="panel-center" tabindex="0" class="tab-button">领券中心</button>
-        <button id="tab-mine" role="tab" type="button" aria-selected="false" aria-controls="panel-mine" tabindex="-1" class="tab-button">我的优惠券</button>
+    <div id="claim-status-banner" role="status" aria-live="polite" hidden class="mt-3 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-[13px] leading-5">
+      <div class="flex min-w-0 items-center gap-2">
+        <svg id="claim-status-icon" class="h-4 w-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 8.5l3 3 6-6.5" />
+        </svg>
+        <span id="claim-status-text" class="min-w-0 break-words font-medium"></span>
       </div>
-      <form id="shop-filter-form" class="flex w-full flex-wrap items-center gap-2 pb-2 sm:w-auto" role="search" aria-label="按店铺号筛选">
-        <label for="shop-filter-input" class="text-xs font-medium text-ink/60">店铺号筛选</label>
-        <input id="shop-filter-input" type="text" inputmode="numeric" autocomplete="off" placeholder="输入店铺号（0 为平台通用）" class="min-w-0 flex-1 rounded-full border border-ink/15 bg-white px-3 py-1.5 text-base text-ink outline-none placeholder:text-ink/40 focus:border-brand sm:w-28 sm:flex-none sm:text-sm" />
-        <button type="submit" class="rounded-full border border-ink/15 px-3 py-1.5 text-xs font-medium text-ink transition hover:border-brand hover:text-brand">筛选</button>
-        <button id="shop-filter-clear" type="button" class="rounded-full px-2 py-1.5 text-xs text-ink/50 transition hover:text-brand">重置</button>
-      </form>
+      <button id="claim-status-action" type="button" hidden class="shrink-0 font-semibold text-brand hover:underline">查看我的券</button>
     </div>
 
-    <section id="panel-center" role="tabpanel" aria-labelledby="tab-center" class="pt-6">
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-sm text-ink/60">这里汇总当前可领取的优惠券，点击「立即领取」即可收入囊中。</p>
-        <span id="template-count" class="text-xs text-ink/50" aria-live="polite"></span>
+    <div class="mt-3 border-b border-line">
+      <div class="flex items-center justify-between gap-2">
+        <div role="tablist" aria-label="优惠券中心导航" class="flex items-center gap-5 sm:gap-7">
+          <button id="tab-center" role="tab" type="button" aria-selected="true" aria-controls="panel-center" tabindex="0" class="tab-button">全部优惠券</button>
+          <button id="tab-mine" role="tab" type="button" aria-selected="false" aria-controls="panel-mine" tabindex="-1" class="tab-button">我的券</button>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-1.5 pb-1.5">
+          <button id="shop-filter-toggle" type="button" aria-expanded="false" aria-controls="shop-filter-panel" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-line bg-panel px-2.5 py-1.5 text-[13px] font-medium text-ink transition hover:border-brand hover:text-brand">
+            <svg class="h-3.5 w-3.5 shrink-0 text-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 3.5h11l-4.2 5v3.5l-2.6 1.2V8.5l-4.2-5z" />
+            </svg>
+            <span id="shop-filter-toggle-label" class="max-w-[116px] truncate sm:max-w-[180px]">店铺筛选</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="shop-filter-panel" hidden class="pb-3 pt-2">
+        <form id="shop-filter-form" class="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-panel p-2.5 shadow-card" role="search" aria-label="按店铺号筛选">
+          <label for="shop-filter-input" class="sr-only">店铺号筛选</label>
+          <input id="shop-filter-input" type="text" inputmode="numeric" autocomplete="off" placeholder="输入店铺号（0 为平台通用）" class="min-h-[38px] min-w-0 flex-1 rounded-[10px] border border-line bg-bg px-3 py-1.5 text-sm text-ink outline-none placeholder:text-muted/70 focus:border-brand focus:bg-panel" />
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button type="submit" class="min-h-[38px] rounded-[10px] bg-brand px-3.5 py-1.5 text-[13px] font-semibold text-white transition hover:bg-brandHover">应用</button>
+            <button id="shop-filter-clear" type="button" class="min-h-[38px] rounded-[10px] border border-line bg-panel px-3 py-1.5 text-[13px] font-medium text-muted transition hover:border-brand hover:text-brand">清空</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="active-filter-bar" hidden class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] leading-5">
+      <div class="flex items-center gap-2 text-muted">
+        <span>当前筛选：</span>
+        <span id="active-filter-chip" class="inline-flex items-center rounded-full bg-brand/10 px-2.5 py-0.5 font-medium text-brand"></span>
+      </div>
+      <button id="active-filter-reset" type="button" class="font-medium text-brand hover:underline">清除筛选</button>
+    </div>
+
+    <section id="panel-center" role="tabpanel" aria-labelledby="tab-center" class="pt-3 sm:pt-4">
+      <div id="template-meta-row" class="mb-2.5 flex items-center justify-between gap-2 text-[13px] text-muted" hidden>
+        <span id="template-count" aria-live="polite"></span>
       </div>
       <div id="template-state">
-        <div id="template-loading" class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-ink/15 bg-surface px-6 py-16 text-center">
-          <span class="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden="true"></span>
-          <span class="text-sm text-ink/60">正在加载优惠券…</span>
+        <div id="template-loading" class="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 sm:gap-4" aria-label="正在加载优惠券">
+          <div class="ticket-card h-[156px] skeleton-pulse">
+            <div class="w-[29%] min-w-[104px] bg-faceBg/70"></div>
+            <div class="flex flex-1 flex-col justify-between p-4">
+              <div class="space-y-2">
+                <div class="h-4 w-3/5 rounded bg-line/70"></div>
+                <div class="h-3.5 w-2/5 rounded bg-line/60"></div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="h-3.5 w-28 rounded bg-line/60"></div>
+                <div class="h-11 w-24 rounded-[10px] bg-line/80"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ticket-card h-[156px] skeleton-pulse">
+            <div class="w-[29%] min-w-[104px] bg-faceBg/70"></div>
+            <div class="flex flex-1 flex-col justify-between p-4">
+              <div class="space-y-2">
+                <div class="h-4 w-3/5 rounded bg-line/70"></div>
+                <div class="h-3.5 w-2/5 rounded bg-line/60"></div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="h-3.5 w-28 rounded bg-line/60"></div>
+                <div class="h-11 w-24 rounded-[10px] bg-line/80"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="template-empty" hidden class="rounded-2xl border border-dashed border-ink/15 bg-surface px-6 py-16 text-center">
-          <div class="text-4xl" aria-hidden="true">🎫</div>
+
+        <div id="template-empty" hidden class="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-card">
+          <svg class="mx-auto h-9 w-9 text-muted/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="6" width="18" height="12" rx="2" />
+            <path d="M9 6v12" stroke-dasharray="2 2" />
+          </svg>
           <h2 id="template-empty-title" class="mt-3 text-base font-semibold text-ink">暂时没有可领取的优惠券</h2>
-          <p id="template-empty-hint" class="mt-1 text-sm text-ink/60">新券正在路上，稍后再来看看吧。</p>
-          <button id="template-empty-clear" type="button" hidden class="mt-4 rounded-full border border-ink/15 px-4 py-1.5 text-sm font-medium text-ink transition hover:border-brand hover:text-brand">清空店铺筛选</button>
+          <p id="template-empty-hint" class="mt-1 text-sm text-muted">新券正在准备中，稍后再来看看吧。</p>
+          <button id="template-empty-clear" type="button" hidden class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-line bg-panel px-4 py-2 text-sm font-semibold text-ink transition hover:border-brand hover:text-brand">清空店铺筛选</button>
         </div>
-        <div id="template-error" hidden class="rounded-2xl border border-dashed border-ink/15 bg-surface px-6 py-16 text-center">
-          <div class="text-4xl" aria-hidden="true">⚠️</div>
+
+        <div id="template-error" hidden class="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-card">
+          <svg class="mx-auto h-9 w-9 text-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16h.01" />
+          </svg>
           <h2 class="mt-3 text-base font-semibold text-ink">优惠券加载失败</h2>
-          <p id="template-error-message" class="mx-auto mt-1 max-w-md text-sm text-ink/60">请稍后重试。</p>
-          <button id="template-retry" type="button" class="mt-4 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-brand/90">重新加载</button>
+          <p id="template-error-message" class="mx-auto mt-1 max-w-md text-sm text-muted">请稍后重试。</p>
+          <button id="template-retry" type="button" class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brandHover">重新加载</button>
         </div>
       </div>
-      <div id="template-grid" hidden class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+      <div id="template-grid" hidden class="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 sm:gap-4"></div>
     </section>
 
-    <section id="panel-mine" role="tabpanel" aria-labelledby="tab-mine" class="pt-6" hidden>
-      <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <p class="text-sm text-ink/60">已领取的优惠券都在这里，状态会随核销进度更新。</p>
-        <span id="coupon-count" class="text-xs text-ink/50" aria-live="polite"></span>
+    <section id="panel-mine" role="tabpanel" aria-labelledby="tab-mine" class="pt-3 sm:pt-4" hidden>
+      <div id="coupon-meta-row" class="mb-2.5 flex items-center justify-between gap-2 text-[13px] text-muted" hidden>
+        <span id="coupon-count" aria-live="polite"></span>
       </div>
       <div id="coupon-state">
-        <div id="coupon-loading" class="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-ink/15 bg-surface px-6 py-16 text-center">
-          <span class="h-5 w-5 animate-spin rounded-full border-2 border-brand border-t-transparent" aria-hidden="true"></span>
-          <span class="text-sm text-ink/60">正在加载我的优惠券…</span>
+        <div id="coupon-loading" class="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 sm:gap-4" aria-label="正在加载我的优惠券">
+          <div class="ticket-card h-[156px] skeleton-pulse">
+            <div class="w-[29%] min-w-[104px] bg-faceBg/70"></div>
+            <div class="flex flex-1 flex-col justify-between p-4">
+              <div class="space-y-2">
+                <div class="h-4 w-3/5 rounded bg-line/70"></div>
+                <div class="h-3.5 w-2/5 rounded bg-line/60"></div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="h-3.5 w-28 rounded bg-line/60"></div>
+                <div class="h-11 w-24 rounded-[10px] bg-line/80"></div>
+              </div>
+            </div>
+          </div>
+          <div class="ticket-card h-[156px] skeleton-pulse">
+            <div class="w-[29%] min-w-[104px] bg-faceBg/70"></div>
+            <div class="flex flex-1 flex-col justify-between p-4">
+              <div class="space-y-2">
+                <div class="h-4 w-3/5 rounded bg-line/70"></div>
+                <div class="h-3.5 w-2/5 rounded bg-line/60"></div>
+              </div>
+              <div class="flex items-center justify-between gap-3">
+                <div class="h-3.5 w-28 rounded bg-line/60"></div>
+                <div class="h-11 w-24 rounded-[10px] bg-line/80"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div id="coupon-empty" hidden class="rounded-2xl border border-dashed border-ink/15 bg-surface px-6 py-16 text-center">
-          <div class="text-4xl" aria-hidden="true">🎟️</div>
+
+        <div id="coupon-empty" hidden class="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-card">
+          <svg class="mx-auto h-9 w-9 text-muted/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="6" width="18" height="12" rx="2" />
+            <path d="M9 6v12" stroke-dasharray="2 2" />
+          </svg>
           <h2 id="coupon-empty-title" class="mt-3 text-base font-semibold text-ink">还没有领取优惠券</h2>
-          <p id="coupon-empty-hint" class="mt-1 text-sm text-ink/60">去「领券中心」挑一张喜欢的优惠券，领取后就会出现在这里。</p>
-          <button id="coupon-empty-go" type="button" class="mt-4 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-brand/90">去领券中心</button>
+          <p id="coupon-empty-hint" class="mt-1 text-sm text-muted">去「全部优惠券」挑一张适用的券，领取后会出现在这里。</p>
+          <button id="coupon-empty-go" type="button" class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brandHover">去领券</button>
         </div>
-        <div id="coupon-error" hidden class="rounded-2xl border border-dashed border-ink/15 bg-surface px-6 py-16 text-center">
-          <div class="text-4xl" aria-hidden="true">⚠️</div>
+
+        <div id="coupon-error" hidden class="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-card">
+          <svg class="mx-auto h-9 w-9 text-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16h.01" />
+          </svg>
           <h2 class="mt-3 text-base font-semibold text-ink">我的优惠券加载失败</h2>
-          <p id="coupon-error-message" class="mx-auto mt-1 max-w-md text-sm text-ink/60">请稍后重试。</p>
-          <button id="coupon-retry" type="button" class="mt-4 rounded-full bg-brand px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-brand/90">重新加载</button>
+          <p id="coupon-error-message" class="mx-auto mt-1 max-w-md text-sm text-muted">请稍后重试。</p>
+          <button id="coupon-retry" type="button" class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brandHover">重新加载</button>
         </div>
-        <div id="coupon-guest" hidden class="rounded-2xl border border-dashed border-ink/15 bg-surface px-6 py-16 text-center">
-          <div class="text-4xl" aria-hidden="true">🔐</div>
+
+        <div id="coupon-guest" hidden class="rounded-2xl border border-line bg-panel px-6 py-12 text-center shadow-card">
+          <svg class="mx-auto h-9 w-9 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
           <h2 class="mt-3 text-base font-semibold text-ink">请先从商城登录买家账号后查看我的优惠券</h2>
-          <p class="mt-1 text-sm text-ink/60">登录商城后领取的优惠券会同步展示在这里。</p>
-          <a href="/" data-use-link="true" class="mt-4 inline-flex min-h-[38px] items-center justify-center rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand/90">去商城登录 →</a>
+          <p class="mt-1 text-sm text-muted">登录商城后领取的优惠券会同步展示在这里。</p>
+          <a href="/" data-use-link="true" class="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brandHover">去商城登录 →</a>
         </div>
       </div>
-      <div id="coupon-grid" hidden class="grid grid-cols-1 gap-4 md:grid-cols-2"></div>
+      <div id="coupon-grid" hidden class="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 sm:gap-4"></div>
     </section>
   </main>
 
-  <footer class="mx-auto w-full max-w-7xl px-4 pb-8 text-center text-xs text-ink/40 sm:px-6">Coupon Center · 用户领券中心</footer>
+  <footer class="page-shell border-t border-line py-5 text-[13px] leading-5 text-muted">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span>Coupon Hub · 领券中心</span>
+      <a id="dev-console-link" href="/" class="font-medium text-muted transition hover:text-brand">开发者演示台</a>
+    </div>
+  </footer>
 
-  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex justify-center px-4">
-    <div id="toast-box" data-tone="info" hidden class="max-w-md rounded-full bg-ink px-4 py-2 text-sm font-medium text-white shadow-ticket"></div>
+  <div id="toast" role="status" aria-live="polite" class="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex justify-center px-4">
+    <div id="toast-box" data-tone="info" hidden class="max-w-md rounded-xl px-4 py-2.5 text-sm font-medium shadow-toast"></div>
   </div>
 
   <script>
@@ -186,6 +473,14 @@
       DISABLED: "已停用"
     };
 
+    const CLAIM_STATE_REASON = {
+      UPCOMING: "尚未到领取时间",
+      SOLD_OUT: "当前库存已领完",
+      LIMIT_REACHED: "已达到每人限领次数",
+      ENDED: "活动已过有效期",
+      DISABLED: "该优惠券暂未开放"
+    };
+
     const COUPON_STATUS_LABEL = {
       UNUSED: "可使用",
       LOCKED: "已锁定",
@@ -194,14 +489,21 @@
     };
 
     const COUPON_STATUS_STYLE = {
-      UNUSED: "bg-brand text-white",
-      LOCKED: "bg-dealSoft text-deal",
-      USED: "bg-ink/5 text-ink/50",
-      EXPIRED: "bg-ink/5 text-ink/40"
+      UNUSED: "bg-successBg text-success",
+      LOCKED: "bg-[#FEF3C7] text-warn",
+      USED: "bg-bg text-muted",
+      EXPIRED: "bg-bg text-muted/80"
+    };
+
+    const COUPON_STATUS_REASON = {
+      UNUSED: "可在商城结算时选择抵扣",
+      LOCKED: "该券已在待支付订单中锁定",
+      USED: "该券已完成核销使用",
+      EXPIRED: "该券已超过有效期限"
     };
 
     const CLAIM_CODE_MESSAGE = {
-      0: "领取成功！优惠券已放入「我的优惠券」。",
+      0: "领取成功！优惠券已放入「我的券」。",
       1: "领取失败：未找到该优惠券模板，可能已下架。",
       2: "领取失败：当前不在该券的有效期内。",
       3: "领取失败：优惠券已售罄（已被领完）。",
@@ -213,6 +515,7 @@
       returnUrl: "/",
       shopNumber: "",
       activeTab: "center",
+      filterOpen: false,
       templates: [],
       coupons: [],
       templatesLoaded: false,
@@ -231,6 +534,22 @@
       if (className) node.className = className;
       if (text !== undefined && text !== null) node.textContent = String(text);
       return node;
+    }
+
+    function createSvgIcon(pathD, className) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "1.75");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      if (className) svg.setAttribute("class", className);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", pathD);
+      svg.appendChild(path);
+      return svg;
     }
 
     function readQueryParams() {
@@ -269,7 +588,7 @@
           if (data && isHttpUrl(data.shop_public_url)) return data.shop_public_url.trim();
         }
       } catch (error) {
-        // 配置读取失败时使用默认返回地址
+        // Fallback to default return URL
       }
       return "/";
     }
@@ -284,12 +603,61 @@
       const badge = byId("user-status-badge");
       const loginLink = byId("user-login-link");
       if (state.userId) {
-        badge.textContent = "商城买家 #" + state.userId;
+        badge.textContent = "买家 #" + state.userId;
         loginLink.hidden = true;
       } else {
         badge.textContent = "未登录 · 仅浏览";
         loginLink.hidden = false;
       }
+    }
+
+    function updateMineTabLabel() {
+      const tabMine = byId("tab-mine");
+      if (state.userId && state.couponsLoaded) {
+        tabMine.textContent = "我的券 (" + state.coupons.length + ")";
+      } else {
+        tabMine.textContent = "我的券";
+      }
+    }
+
+    function updateFilterUI() {
+      const toggleLabel = byId("shop-filter-toggle-label");
+      const activeBar = byId("active-filter-bar");
+      const activeChip = byId("active-filter-chip");
+      if (state.shopNumber !== "") {
+        const label = state.shopNumber === "0" ? "全平台通用" : "店铺 #" + state.shopNumber;
+        toggleLabel.textContent = label;
+        activeChip.textContent = label;
+        activeBar.hidden = false;
+      } else {
+        toggleLabel.textContent = "店铺筛选";
+        activeBar.hidden = true;
+      }
+    }
+
+    function setFilterPanelOpen(open) {
+      state.filterOpen = Boolean(open);
+      byId("shop-filter-panel").hidden = !state.filterOpen;
+      byId("shop-filter-toggle").setAttribute("aria-expanded", state.filterOpen ? "true" : "false");
+      if (state.filterOpen) {
+        byId("shop-filter-input").focus();
+      }
+    }
+
+    function showBanner(message, tone, showMineAction) {
+      const banner = byId("claim-status-banner");
+      const text = byId("claim-status-text");
+      const action = byId("claim-status-action");
+      text.textContent = message;
+      banner.className = "mt-3 flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-[13px] leading-5 " + (
+        tone === "success"
+          ? "border-success/20 bg-successBg text-success"
+          : tone === "error"
+            ? "border-danger/20 bg-dangerBg text-danger"
+            : "border-line bg-panel text-ink"
+      );
+      action.hidden = !showMineAction;
+      banner.hidden = false;
     }
 
     function showToast(message, tone) {
@@ -341,8 +709,8 @@
     function formatDateTime(value) {
       if (!value) return "—";
       const date = new Date(value);
-      if (Number.isNaN(date.getTime())) return String(value).replace("T", " ").slice(0, 16);
-      return date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate()) + " " + pad2(date.getHours()) + ":" + pad2(date.getMinutes());
+      if (Number.isNaN(date.getTime())) return String(value).replace("T", " ").replace(/-/g, ".").slice(0, 16);
+      return date.getFullYear() + "." + pad2(date.getMonth() + 1) + "." + pad2(date.getDate()) + " " + pad2(date.getHours()) + ":" + pad2(date.getMinutes());
     }
 
     function couponTypeLabel(type) {
@@ -352,110 +720,150 @@
       return "优惠券";
     }
 
+    function scopeLabel(shopNumber) {
+      if (String(shopNumber) === "0") return "全平台通用";
+      return "店铺 #" + (shopNumber || "—");
+    }
+
     function thresholdText(value) {
       const num = Number(value);
       if (!Number.isFinite(num) || num <= 0) return "无门槛";
-      return "满¥" + formatDecimal(value) + "可用";
+      return "满 " + formatDecimal(value) + " 元可用";
     }
 
-    function buildShopTag(shopNumber) {
-      if (String(shopNumber) === "0") {
-        return el("span", "inline-flex shrink-0 items-center rounded-full bg-deal px-2 py-0.5 text-[11px] font-semibold text-white", "全平台通用");
-      }
-      return el("span", "", "店铺 " + (shopNumber || "—"));
+    function isRedundantName(name, item) {
+      const cleaned = String(name || "").trim();
+      if (!cleaned) return true;
+      const scope = scopeLabel(item.shop_number);
+      const typeLabel = couponTypeLabel(Number(item.coupon_type));
+      const stripped = cleaned
+        .replace(scope, "")
+        .replace(/全平台通用|全平台|平台通用|通用/g, "")
+        .replace(/满\s*\d+(\.\d+)?\s*元?(可用|减\s*\d+(\.\d+)?\s*元?)?/g, "")
+        .replace(/\d+(\.\d+)?\s*折/g, "")
+        .replace(/立减\s*\d+(\.\d+)?\s*元?/g, "")
+        .replace(/无门槛/g, "")
+        .replace(typeLabel, "")
+        .replace(/优惠券|券|[·\-—\s()（）]/g, "");
+      return stripped.length === 0;
     }
 
-    function fillFace(face, coupon) {
+    function fillFace(face, coupon, muted) {
       const type = Number(coupon.coupon_type);
-      const decoration = el("span", "pointer-events-none absolute -right-4 -top-6 h-20 w-20 rounded-full bg-white/10", "");
-      decoration.setAttribute("aria-hidden", "true");
-      face.appendChild(decoration);
-      face.appendChild(el("span", "relative rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white/90", couponTypeLabel(type)));
+      if (muted) face.dataset.muted = "true";
 
-      const valueLine = el("div", "relative mt-2 flex items-baseline justify-center gap-0.5");
+      const valueLine = el("div", "flex items-baseline justify-center gap-0.5 whitespace-nowrap leading-none");
       if (type === 3 && coupon.discount_rate !== null && coupon.discount_rate !== undefined && coupon.discount_rate !== "") {
         const rate = Number(coupon.discount_rate);
         if (Number.isFinite(rate)) {
           const zhe = rate > 1 ? rate : rate * 10;
-          valueLine.appendChild(el("span", "text-3xl font-bold leading-none tracking-tight sm:text-4xl", formatDecimal(zhe)));
-          valueLine.appendChild(el("span", "text-lg font-bold", "折"));
+          valueLine.appendChild(el("span", "text-[34px] font-bold tracking-tight sm:text-[42px]", formatDecimal(zhe)));
+          valueLine.appendChild(el("span", "text-base font-bold sm:text-lg", "折"));
         } else {
-          valueLine.appendChild(el("span", "text-3xl font-bold leading-none", "折扣券"));
+          valueLine.appendChild(el("span", "text-2xl font-bold", "折扣"));
         }
       } else {
-        valueLine.appendChild(el("span", "text-xl font-bold", "¥"));
-        valueLine.appendChild(el("span", "text-3xl font-bold leading-none tracking-tight sm:text-4xl", formatDecimal(coupon.discount_amount)));
+        valueLine.appendChild(el("span", "text-base font-bold sm:text-lg", "¥"));
+        valueLine.appendChild(el("span", "text-[34px] font-bold tracking-tight sm:text-[42px]", formatDecimal(coupon.discount_amount)));
       }
       face.appendChild(valueLine);
-      face.appendChild(el("span", "relative mt-1 text-[11px] font-medium text-white/85", thresholdText(coupon.threshold_amount)));
+      face.appendChild(el("span", "mt-1.5 text-[12px] font-medium leading-4 sm:text-[13px]", thresholdText(coupon.threshold_amount)));
       return face;
+    }
+
+    function buildDetailsSection(lines) {
+      const details = el("details", "ticket-details mt-2 text-[13px] leading-5 text-muted");
+      const summary = el("summary", "inline-flex items-center gap-1 font-medium text-muted transition hover:text-ink");
+      summary.appendChild(el("span", "", "使用规则"));
+      summary.appendChild(createSvgIcon("M4 6l4 4 4-4", "chevron-icon h-3.5 w-3.5 transition-transform duration-150"));
+      details.appendChild(summary);
+
+      const box = el("div", "mt-1.5 space-y-1 border-t border-line/70 pt-2 text-[12px] leading-5 text-muted break-words");
+      for (const text of lines) {
+        if (text) box.appendChild(el("p", "", text));
+      }
+      details.appendChild(box);
+      return details;
     }
 
     function buildTemplateCard(template) {
       const type = Number(template.coupon_type);
       const claimState = String(template.claim_state || "DISABLED");
       const available = claimState === "AVAILABLE";
+      const mutedFace = claimState === "SOLD_OUT" || claimState === "ENDED" || claimState === "DISABLED";
 
       const card = document.createElement("article");
-      card.className = "ticket-card relative flex overflow-hidden rounded-2xl border border-ink/10 bg-canvas transition duration-200 hover:-translate-y-0.5 hover:shadow-ticket";
+      card.className = "ticket-card";
       card.dataset.templateId = String(template.template_id);
 
       const face = document.createElement("div");
-      face.className = "ticket-face relative flex shrink-0 flex-col items-center justify-center px-3 py-4 text-center text-white";
-      face.dataset.tone = type === 3 ? "brand" : "deal";
-      fillFace(face, template);
+      face.className = "ticket-face";
+      fillFace(face, template, mutedFace);
 
-      const body = el("div", "flex min-w-0 flex-1 flex-col gap-2 p-3.5 sm:p-5");
-      const heading = el("div", "flex flex-wrap items-start justify-between gap-2");
-      heading.appendChild(el("h3", "min-w-0 flex-1 text-base font-semibold leading-snug text-ink", template.name || "未命名优惠券"));
-      heading.appendChild(el("span", "shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold " + (available ? "bg-brand/10 text-brand" : "bg-ink/5 text-ink/50"), CLAIM_STATE_LABEL[claimState] || "不可领取"));
-      body.appendChild(heading);
+      const body = el("div", "flex min-w-0 flex-1 flex-col justify-between p-3.5 sm:p-5");
 
-      const meta = el("div", "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/55");
-      meta.appendChild(buildShopTag(template.shop_number));
-      meta.appendChild(el("span", "min-w-0 break-words", "有效期 " + formatDateTime(template.valid_start_time) + " 至 " + formatDateTime(template.valid_end_time)));
-      body.appendChild(meta);
+      const top = el("div", "min-w-0");
+      const titleText = scopeLabel(template.shop_number) + " · " + couponTypeLabel(type);
+      top.appendChild(el("h2", "text-[15px] font-semibold leading-6 text-ink break-words sm:text-base", titleText));
+
+      if (template.name && !isRedundantName(template.name, template)) {
+        top.appendChild(el("p", "mt-0.5 text-[13px] leading-5 text-muted break-words", template.name));
+      }
+
+      const timeText = claimState === "UPCOMING"
+        ? "开始时间 " + formatDateTime(template.valid_start_time)
+        : "有效至 " + formatDateTime(template.valid_end_time);
+      top.appendChild(el("p", "mt-1 text-[13px] leading-5 text-muted", timeText));
+      body.appendChild(top);
 
       const totalStock = Math.max(0, Number(template.total_stock) || 0);
-      const remainingStock = Math.max(0, Math.min(totalStock, Number(template.remaining_stock) || 0));
-      const percent = totalStock > 0 ? Math.round((remainingStock / totalStock) * 100) : 0;
+      const remainingStock = Math.max(0, Math.min(totalStock || Number(template.remaining_stock) || 0, Number(template.remaining_stock) || 0));
+      const limitPerUser = Number(template.limit_per_user) || 0;
+      const claimedCount = Number(template.claimed_count) || 0;
+      const isLowStock = available && remainingStock > 0 && (remainingStock <= 15 || (totalStock > 0 && remainingStock / totalStock <= 0.15));
 
-      const stockBox = el("div", "mt-1 space-y-1.5");
-      const stockLine = el("div", "flex items-center justify-between text-xs");
-      stockLine.appendChild(el("span", "text-ink/55", "剩余库存"));
-      stockLine.appendChild(el("span", "font-medium text-ink", "剩余 " + remainingStock + " 张 / 共 " + totalStock + " 张"));
-      stockBox.appendChild(stockLine);
+      const bottomRow = el("div", "mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2");
+      const metaLeft = el("div", "min-w-0 flex-1 text-[13px] leading-5");
+      if (available) {
+        const stockSpan = el("span", isLowStock ? "font-medium text-warn" : "text-muted", "剩 " + remainingStock + " 张");
+        metaLeft.appendChild(stockSpan);
+        metaLeft.appendChild(el("span", "text-muted", " · 限领 " + limitPerUser + " 张"));
+      } else {
+        metaLeft.appendChild(el("span", "text-muted", CLAIM_STATE_REASON[claimState] || (CLAIM_STATE_LABEL[claimState] || "不可领取")));
+      }
+      bottomRow.appendChild(metaLeft);
 
-      const bar = el("div", "h-2 w-full overflow-hidden rounded-full bg-ink/10");
-      bar.setAttribute("role", "progressbar");
-      bar.setAttribute("aria-label", "剩余库存进度");
-      bar.setAttribute("aria-valuemin", "0");
-      bar.setAttribute("aria-valuemax", String(totalStock));
-      bar.setAttribute("aria-valuenow", String(remainingStock));
-      const fill = el("div", "h-full rounded-full transition-all duration-300 " + (percent <= 20 ? "bg-deal" : "bg-brand"));
-      fill.style.width = percent + "%";
-      bar.appendChild(fill);
-      stockBox.appendChild(bar);
-
-      const limits = el("div", "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/55");
-      limits.appendChild(el("span", "", "每人限领 " + (template.limit_per_user ?? 0) + " 张"));
-      limits.appendChild(el("span", "", "已领 " + (template.claimed_count ?? 0) + " 次"));
-      stockBox.appendChild(limits);
-      body.appendChild(stockBox);
-
-      const actionRow = el("div", "mt-auto flex flex-wrap items-end justify-between gap-3 pt-1");
-      const feedback = el("p", "min-h-4 min-w-0 flex-1 text-xs text-ink/55");
-      feedback.setAttribute("role", "status");
-      const actionLabel = available ? (state.userId ? "立即领取" : "去商城登录后领取") : (CLAIM_STATE_LABEL[claimState] || "不可领取");
-      const button = el("button", "min-h-[38px] max-w-full shrink-0 rounded-full px-4 py-2 text-center text-sm font-semibold transition " + (available ? "bg-brand text-white hover:bg-brand/90" : "cursor-not-allowed bg-ink/5 text-ink/40"), actionLabel);
+      const button = document.createElement("button");
       button.type = "button";
       button.disabled = !available;
+
       if (available) {
-        button.addEventListener("click", function () { claimCoupon(template, button, feedback); });
+        const label = state.userId
+          ? (claimedCount > 0 && claimedCount < limitPerUser ? "再领一张" : "立即领取")
+          : "去商城登录后领取";
+        button.className = "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[10px] bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brandHover disabled:cursor-not-allowed disabled:opacity-60";
+        button.textContent = label;
+        button.addEventListener("click", function () { claimCoupon(template, button); });
+      } else if (claimState === "LIMIT_REACHED") {
+        button.className = "inline-flex min-h-[44px] shrink-0 cursor-default items-center justify-center gap-1 rounded-[10px] bg-successBg px-3.5 py-2 text-sm font-semibold text-success";
+        button.appendChild(createSvgIcon("M3.5 8.5l3 3 6-6.5", "h-4 w-4 shrink-0"));
+        button.appendChild(el("span", "", "已达限领"));
+      } else {
+        button.className = "inline-flex min-h-[44px] shrink-0 cursor-not-allowed items-center justify-center rounded-[10px] bg-bg px-3.5 py-2 text-sm font-semibold text-muted";
+        button.textContent = CLAIM_STATE_LABEL[claimState] || "不可领取";
       }
-      actionRow.appendChild(feedback);
-      actionRow.appendChild(button);
-      body.appendChild(actionRow);
+
+      bottomRow.appendChild(button);
+      body.appendChild(bottomRow);
+
+      const ruleLines = [
+        "完整名称：" + (template.name || "未命名优惠券"),
+        "有效期：" + formatDateTime(template.valid_start_time) + " 至 " + formatDateTime(template.valid_end_time),
+        "库存与限领：总发行 " + totalStock + " 张，剩余 " + remainingStock + " 张，每人限领 " + limitPerUser + " 张（您已领 " + claimedCount + " 次）",
+        String(template.shop_number) === "0" ? "适用范围：全平台通用，结算时可自动匹配抵扣。" : "适用范围：仅限店铺 #" + template.shop_number + " 商品使用。",
+        "模板编号：" + String(template.template_id)
+      ];
+      body.appendChild(buildDetailsSection(ruleLines));
 
       card.appendChild(face);
       card.appendChild(body);
@@ -468,42 +876,49 @@
       const usable = status === "UNUSED";
 
       const card = document.createElement("article");
-      card.className = "ticket-card relative flex overflow-hidden rounded-2xl border border-ink/10 bg-canvas transition" + (usable ? "" : " opacity-80");
+      card.className = "ticket-card" + (usable ? "" : " opacity-85");
       card.dataset.couponId = String(coupon.coupon_id);
 
       const face = document.createElement("div");
-      face.className = "ticket-face relative flex shrink-0 flex-col items-center justify-center px-3 py-4 text-center text-white";
-      face.dataset.tone = type === 3 ? "brand" : "deal";
-      fillFace(face, coupon);
+      face.className = "ticket-face";
+      fillFace(face, coupon, !usable);
 
-      const body = el("div", "flex min-w-0 flex-1 flex-col gap-2 p-3.5 sm:p-5");
-      const heading = el("div", "flex flex-wrap items-start justify-between gap-2");
-      heading.appendChild(el("h3", "min-w-0 flex-1 text-base font-semibold leading-snug text-ink", coupon.name || "未命名优惠券"));
-      heading.appendChild(el("span", "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold " + (COUPON_STATUS_STYLE[status] || "bg-ink/5 text-ink/50"), COUPON_STATUS_LABEL[status] || "未知状态"));
-      body.appendChild(heading);
+      const body = el("div", "flex min-w-0 flex-1 flex-col justify-between p-3.5 sm:p-5");
 
-      const meta = el("div", "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/55");
-      meta.appendChild(buildShopTag(coupon.shop_number));
-      meta.appendChild(el("span", "min-w-0 break-words", "有效期 " + formatDateTime(coupon.valid_start_time) + " 至 " + formatDateTime(coupon.valid_end_time)));
-      body.appendChild(meta);
+      const top = el("div", "min-w-0");
+      const heading = el("div", "flex items-start justify-between gap-2");
+      heading.appendChild(el("h2", "min-w-0 flex-1 text-[15px] font-semibold leading-6 text-ink break-words sm:text-base", scopeLabel(coupon.shop_number) + " · " + couponTypeLabel(type)));
+      heading.appendChild(el("span", "shrink-0 rounded-md px-2 py-0.5 text-[12px] font-semibold " + (COUPON_STATUS_STYLE[status] || "bg-bg text-muted"), COUPON_STATUS_LABEL[status] || "未知状态"));
+      top.appendChild(heading);
 
-      const details = el("div", "flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink/55");
-      details.appendChild(el("span", "", "领取于 " + formatDateTime(coupon.claimed_at)));
-      if (coupon.order_id) details.appendChild(el("span", "", "订单 " + coupon.order_id));
-      body.appendChild(details);
+      if (coupon.name && !isRedundantName(coupon.name, coupon)) {
+        top.appendChild(el("p", "mt-0.5 text-[13px] leading-5 text-muted break-words", coupon.name));
+      }
 
-      const footer = el("div", "mt-auto flex flex-wrap items-end justify-between gap-3 pt-1");
-      const note = el("p", "flex-1 text-xs text-ink/45", usable ? "可在结算时选择使用" : "该券当前不可使用");
-      footer.appendChild(note);
+      top.appendChild(el("p", "mt-1 text-[13px] leading-5 text-muted", "有效至 " + formatDateTime(coupon.valid_end_time)));
+      body.appendChild(top);
+
+      const bottomRow = el("div", "mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2");
+      bottomRow.appendChild(el("span", "min-w-0 flex-1 text-[13px] leading-5 text-muted", COUPON_STATUS_REASON[status] || "该券当前不可使用"));
+
       if (usable) {
-        const link = el("a", "inline-flex min-h-[38px] max-w-full shrink-0 items-center gap-1 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand/90", "去商城使用 →");
+        const link = el("a", "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[10px] bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brandHover", "去商城使用 →");
         link.href = state.returnUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.setAttribute("data-use-link", "true");
-        footer.appendChild(link);
+        bottomRow.appendChild(link);
       }
-      body.appendChild(footer);
+      body.appendChild(bottomRow);
+
+      const ruleLines = [
+        "完整名称：" + (coupon.name || "未命名优惠券"),
+        "券号：" + String(coupon.coupon_id),
+        "有效期：" + formatDateTime(coupon.valid_start_time) + " 至 " + formatDateTime(coupon.valid_end_time),
+        "领取时间：" + formatDateTime(coupon.claimed_at),
+        coupon.order_id ? "关联订单：" + String(coupon.order_id) : ""
+      ];
+      body.appendChild(buildDetailsSection(ruleLines));
 
       card.appendChild(face);
       card.appendChild(body);
@@ -522,11 +937,19 @@
       const grid = byId("template-grid");
       grid.replaceChildren();
       const availableCount = list.filter(function (item) { return String(item.claim_state) === "AVAILABLE"; }).length;
-      byId("template-count").textContent = list.length ? "共 " + list.length + " 张 · 可领 " + availableCount + " 张" : "";
+      const metaRow = byId("template-meta-row");
+      if (list.length) {
+        byId("template-count").textContent = "共 " + list.length + " 张 · 可领 " + availableCount + " 张";
+        metaRow.hidden = false;
+      } else {
+        byId("template-count").textContent = "";
+        metaRow.hidden = true;
+      }
+
       if (!list.length) {
-        byId("template-empty-title").textContent = state.shopNumber ? "该店铺暂无可领取的优惠券" : "暂时没有可领取的优惠券";
-        byId("template-empty-hint").textContent = state.shopNumber ? "请确认店铺号是否正确，或清空筛选查看全部优惠券。" : "新券正在路上，稍后再来看看吧。";
-        byId("template-empty-clear").hidden = !state.shopNumber;
+        byId("template-empty-title").textContent = state.shopNumber !== "" ? "该店铺暂无可领取的优惠券" : "暂时没有可领取的优惠券";
+        byId("template-empty-hint").textContent = state.shopNumber !== "" ? "请确认店铺号是否正确，或清空筛选查看全部优惠券。" : "新券正在准备中，稍后再来看看吧。";
+        byId("template-empty-clear").hidden = state.shopNumber === "";
         setView("template", "empty");
         return;
       }
@@ -537,10 +960,19 @@
     function renderCoupons(list) {
       const grid = byId("coupon-grid");
       grid.replaceChildren();
-      byId("coupon-count").textContent = list.length ? "共 " + list.length + " 张优惠券" : "";
+      updateMineTabLabel();
+      const metaRow = byId("coupon-meta-row");
+      if (list.length) {
+        byId("coupon-count").textContent = "共 " + list.length + " 张优惠券";
+        metaRow.hidden = false;
+      } else {
+        byId("coupon-count").textContent = "";
+        metaRow.hidden = true;
+      }
+
       if (!list.length) {
-        byId("coupon-empty-title").textContent = state.shopNumber ? "该店铺下暂无已领优惠券" : "还没有领取优惠券";
-        byId("coupon-empty-hint").textContent = state.shopNumber ? "可更换店铺号筛选，或去「领券中心」领取新的优惠券。" : "去「领券中心」挑一张喜欢的优惠券，领取后就会出现在这里。";
+        byId("coupon-empty-title").textContent = state.shopNumber !== "" ? "该店铺下暂无已领优惠券" : "还没有领取优惠券";
+        byId("coupon-empty-hint").textContent = state.shopNumber !== "" ? "可更换店铺号筛选，或去「全部优惠券」领取新的优惠券。" : "去「全部优惠券」挑一张适用的券，领取后会出现在这里。";
         setView("coupon", "empty");
         return;
       }
@@ -551,14 +983,14 @@
     function buildTemplateUrl() {
       const params = new URLSearchParams();
       params.set("active_only", "true");
-      if (state.shopNumber) params.set("shop_number", state.shopNumber);
+      if (state.shopNumber !== "") params.set("shop_number", state.shopNumber);
       if (state.userId) params.set("user_id", state.userId);
       return "/api/v1/templates?" + params.toString();
     }
 
     function buildCouponsUrl() {
       let url = "/api/v1/users/" + encodeURIComponent(state.userId) + "/coupons";
-      if (state.shopNumber) url += "?shop_number=" + encodeURIComponent(state.shopNumber);
+      if (state.shopNumber !== "") url += "?shop_number=" + encodeURIComponent(state.shopNumber);
       return url;
     }
 
@@ -566,7 +998,7 @@
       const opts = options || {};
       const requestId = ++state.templateRequest;
       if (!opts.silent) {
-        byId("template-count").textContent = "";
+        byId("template-meta-row").hidden = true;
         setView("template", "loading");
       }
       try {
@@ -593,13 +1025,14 @@
       if (!state.userId) {
         state.coupons = [];
         state.couponsLoaded = false;
-        byId("coupon-count").textContent = "";
+        updateMineTabLabel();
+        byId("coupon-meta-row").hidden = true;
         setView("coupon", "guest");
         return;
       }
       const requestId = ++state.couponRequest;
       if (!opts.silent) {
-        byId("coupon-count").textContent = "";
+        byId("coupon-meta-row").hidden = true;
         setView("coupon", "loading");
       }
       try {
@@ -612,6 +1045,7 @@
       } catch (error) {
         if (requestId !== state.couponRequest) return;
         state.couponsLoaded = false;
+        updateMineTabLabel();
         if (opts.silent) {
           showToast("刷新我的优惠券失败，请稍后重试。", "error");
           return;
@@ -626,7 +1060,7 @@
       window.setTimeout(function () { window.location.href = state.returnUrl; }, 1200);
     }
 
-    async function claimCoupon(template, button, feedback) {
+    async function claimCoupon(template, button) {
       if (button.disabled) return;
       if (!state.userId) {
         promptShopLogin();
@@ -636,8 +1070,6 @@
       const originalLabel = button.textContent;
       button.disabled = true;
       button.textContent = "领取中…";
-      feedback.textContent = "";
-      feedback.className = "min-h-4 flex-1 text-xs text-ink/55";
       try {
         const result = await requestJson("/api/v1/coupons/claim", {
           method: "POST",
@@ -647,8 +1079,7 @@
         const code = Number(result && result.code);
         if (code === 0) {
           const message = CLAIM_CODE_MESSAGE[0];
-          feedback.textContent = message;
-          feedback.className = "min-h-4 flex-1 text-xs font-medium text-brand";
+          showBanner(message, "success", true);
           showToast(message, "success");
           if (result && result.remaining_stock !== null && result.remaining_stock !== undefined) {
             const nextStock = Number(result.remaining_stock);
@@ -664,8 +1095,7 @@
           return;
         }
         const message = CLAIM_CODE_MESSAGE[code] || "领取失败：未知错误，请稍后重试。";
-        feedback.textContent = message;
-        feedback.className = "min-h-4 flex-1 text-xs font-medium text-deal";
+        showBanner(message, "error", false);
         showToast(message, "error");
         if (code === 3 || code === 4) {
           await loadTemplates({ silent: true });
@@ -675,8 +1105,7 @@
         button.textContent = originalLabel;
       } catch (error) {
         const message = "领取失败：" + ((error && error.message) ? error.message : "网络异常，请稍后重试。");
-        feedback.textContent = message;
-        feedback.className = "min-h-4 flex-1 text-xs font-medium text-deal";
+        showBanner(message, "error", false);
         showToast(message, "error");
         button.disabled = false;
         button.textContent = originalLabel;
@@ -707,6 +1136,8 @@
       state.shopNumber = value;
       state.templatesLoaded = false;
       state.couponsLoaded = false;
+      updateFilterUI();
+      setFilterPanelOpen(false);
       loadTemplates();
       loadCoupons();
     }
@@ -716,6 +1147,8 @@
       state.shopNumber = "";
       state.templatesLoaded = false;
       state.couponsLoaded = false;
+      updateFilterUI();
+      setFilterPanelOpen(false);
       loadTemplates();
       loadCoupons();
     }
@@ -737,11 +1170,19 @@
           byId("tab-center").focus();
         }
       });
+      byId("shop-filter-toggle").addEventListener("click", function () {
+        setFilterPanelOpen(!state.filterOpen);
+      });
       byId("shop-filter-form").addEventListener("submit", function (event) {
         event.preventDefault();
         applyShopFilter();
       });
       byId("shop-filter-clear").addEventListener("click", clearShopFilter);
+      byId("active-filter-reset").addEventListener("click", clearShopFilter);
+      byId("claim-status-action").addEventListener("click", function () {
+        setActiveTab("mine");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
       byId("template-retry").addEventListener("click", function () { loadTemplates(); });
       byId("coupon-retry").addEventListener("click", function () { loadCoupons(); });
       byId("template-empty-clear").addEventListener("click", clearShopFilter);
@@ -758,6 +1199,7 @@
       state.returnUrl = readQueryReturnUrl() || "/";
       applyReturnUrl();
       updateIdentity();
+      updateFilterUI();
       bindEvents();
       setActiveTab("center");
       loadCoupons();

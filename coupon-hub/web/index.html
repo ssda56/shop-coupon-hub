@@ -3,110 +3,654 @@
 <head>
   <meta charset='UTF-8' />
   <meta name='viewport' content='width=device-width, initial-scale=1.0' />
-  <title>Coupon Hub · 高并发优惠券系统可视化控制台</title>
+  <meta name='description' content='Coupon Hub 开发者可视化演示台：模板校验与幂等、2库×4表分片分布、流式 Excel 推送与高并发抢券压测。' />
+  <title>Coupon Hub · 开发者可视化演示台</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: "#F5F6F9",
+            panel: "#FFFFFF",
+            ink: "#172032",
+            muted: "#59657A",
+            line: "#DEE3EC",
+            brand: "#2C52DE",
+            brandHover: "#2143C2",
+            tealShard: "#0F766E",
+            success: "#097254",
+            successBg: "#EAF7F2",
+            danger: "#B42318",
+            dangerBg: "#FEF3F2",
+            warn: "#B54708",
+            warnBg: "#FEF3C7",
+            codeBg: "#111827",
+          },
+          fontFamily: {
+            sans: [
+              "-apple-system",
+              "BlinkMacSystemFont",
+              '"Segoe UI"',
+              '"PingFang SC"',
+              '"Hiragino Sans GB"',
+              '"Microsoft YaHei"',
+              "sans-serif",
+            ],
+          },
+          boxShadow: {
+            card: "0 2px 6px rgba(18, 36, 68, 0.04)",
+            drawer: "0 20px 50px rgba(18, 36, 68, 0.18)",
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #F5F6F9;
+      --panel: #FFFFFF;
+      --ink: #172032;
+      --ink-secondary: #59657A;
+      --border: #DEE3EC;
+      --brand: #2C52DE;
+      --brand-hover: #2143C2;
+      --teal-shard: #0F766E;
+      --success: #097254;
+      --success-bg: #EAF7F2;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --warn: #B54708;
+      --warn-bg: #FEF3C7;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-x: hidden;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin-left: auto;
+      margin-right: auto;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    @media (max-width: 340px) {
+      .page-shell {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 26px;
+      border-radius: 6px;
+      background-color: var(--brand);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      transform: rotate(-6deg);
+      -webkit-mask:
+        radial-gradient(circle at left, transparent 3px, #000 3.5px) left / 51% 100% no-repeat,
+        radial-gradient(circle at right, transparent 3px, #000 3.5px) right / 51% 100% no-repeat;
+      mask:
+        radial-gradient(circle at left, transparent 3px, #000 3.5px) left / 51% 100% no-repeat,
+        radial-gradient(circle at right, transparent 3px, #000 3.5px) right / 51% 100% no-repeat;
+    }
+
+    .panel-card {
+      background-color: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 2px 6px rgba(18, 36, 68, 0.04);
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: #FFFFFF;
+      padding: 6px 10px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink);
+      transition: border-color 140ms ease;
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(44, 82, 222, 0.12);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .seg-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: #FFFFFF;
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(18, 36, 68, 0.08);
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(23, 32, 50, 0.42);
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 500px;
+      height: 100%;
+      background-color: var(--panel);
+      box-shadow: 0 20px 50px rgba(18, 36, 68, 0.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    details summary {
+      list-style: none;
+      cursor: pointer;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
-<body class='bg-slate-950 text-slate-100 min-h-screen'>
-  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur">
-    <div class='max-w-7xl mx-auto px-6 py-4 flex items-center justify-between'>
-      <div>
-        <h1 class='text-xl font-bold tracking-tight text-sky-400'>Coupon Hub 可视化演示台</h1>
-        <p class='text-xs text-slate-400 mt-0.5'>FastAPI · 云 MySQL 8.4 (2库×4表) · WSL Redis Lua · ARQ · 百万行流式 Excel</p>
+<body class='min-h-screen bg-bg text-ink antialiased'>
+  <a href='#main' class='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-[10px] focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white'>跳到主要内容</a>
+
+  <header class='sticky top-0 z-40 border-b border-line bg-panel/95 backdrop-blur'>
+    <div class='page-shell flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2'>
+      <div class='flex min-w-0 items-center gap-2.5'>
+        <span class='brand-mark shrink-0' aria-hidden='true'>%</span>
+        <span class='truncate text-[17px] font-bold tracking-tight text-ink'>Coupon Hub</span>
+        <span class='hidden rounded-md bg-bg px-2 py-0.5 text-[12px] font-medium text-muted sm:inline-block'>可视化演示台</span>
       </div>
-      <div class='flex items-center gap-3 text-xs'>
-        <a href='/center' class='px-3 py-1.5 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30'>🎟️ 用户领券中心</a>
-        <a href='/docs' class='px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200'>Swagger API</a>
-        <span id='health-badge' class='px-3 py-1.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'>检测中...</span>
-      </div>
+      <nav aria-label='顶部导航' class='flex flex-wrap items-center gap-2 text-[13px]'>
+        <span id='health-badge' class='inline-flex items-center gap-1.5 rounded-full bg-bg px-2.5 py-1 text-[12px] font-semibold text-muted' aria-live='polite'>
+          <span id='health-dot' class='h-2 w-2 rounded-full bg-muted/50' aria-hidden='true'></span>
+          <span id='health-text'>检测中…</span>
+        </span>
+        <a href='/center' class='inline-flex min-h-[34px] items-center rounded-[10px] border border-line bg-panel px-3 py-1 font-medium text-ink transition hover:border-brand hover:text-brand'>领券中心</a>
+        <a href='/docs' class='inline-flex min-h-[34px] items-center rounded-[10px] border border-line bg-panel px-3 py-1 font-medium text-ink transition hover:border-brand hover:text-brand'>Swagger API</a>
+        <button id='system-info-toggle' type='button' aria-expanded='false' aria-controls='system-info-panel' class='inline-flex min-h-[34px] items-center rounded-[10px] border border-line bg-panel px-3 py-1 font-medium text-muted transition hover:border-brand hover:text-brand'>系统说明</button>
+      </nav>
     </div>
   </header>
 
-  <main class='max-w-7xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-2 gap-6'>
-    <section class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-      <h2 class='text-base font-semibold text-white'>1. 模板创建 · 责任链校验 &amp; @idempotent 幂等</h2>
-      <p class='text-xs text-slate-400 mt-1'>提交后展示四个校验节点；保留 Idempotency-Key 再次提交可验证 409 拦截。</p>
-      <form id='template-form' class='mt-4 grid grid-cols-2 gap-3 text-xs'>
-        <label class='col-span-2 text-slate-300'>优惠券名称<input id='tpl-name' required maxlength='128' value='满100减20' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>商家编号（0 = 全平台通用券）<input id='tpl-shop' required type='number' min='0' step='1' value='10001' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>券类型<select id='tpl-type' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100'><option value='1'>立减</option><option value='2' selected>满减</option><option value='3'>折扣</option></select></label>
-        <label class='text-slate-300'>门槛金额<input id='tpl-threshold' type='number' min='0' step='0.01' value='100' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>减免金额<input id='tpl-discount' type='number' min='0' step='0.01' value='20' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>折扣率 (0,1)<input id='tpl-rate' type='number' min='0.01' max='0.99' step='0.01' placeholder='0.80' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>库存<input id='tpl-stock' required type='number' min='1' value='1000' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>单人限领<input id='tpl-limit' required type='number' min='1' value='1' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>生效时间<input id='tpl-start' required type='datetime-local' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>过期时间<input id='tpl-end' required type='datetime-local' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='col-span-2 text-slate-300'>Idempotency-Key<input id='tpl-idem' value='demo-template-1' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <button type='submit' class='col-span-2 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold py-2'>创建模板</button>
-      </form>
-      <div id='template-result' class='mt-3 text-xs text-slate-300 break-all'></div>
-      <ol id='validation-trace' class='mt-3 space-y-1 text-xs'></ol>
-    </section>
-
-    <section class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-      <div class='flex items-center justify-between'>
-        <div>
-          <h2 class='text-base font-semibold text-white'>2. 分库分表 · 2库 × 4表 (8 分片分布)</h2>
-          <p class='text-xs text-slate-400 mt-1'>实时查询 coupon_db_0 / coupon_db_1 各分表行数。</p>
+  <main id='main' class='page-shell pb-12 pt-5 sm:pt-6'>
+    <section id='system-info-panel' hidden class='panel-card mb-4 p-4 text-[13px] leading-5 text-muted'>
+      <div class='flex items-start justify-between gap-3'>
+        <div class='space-y-1'>
+          <h2 class='text-sm font-semibold text-ink'>系统架构说明</h2>
+          <p>后端基于 FastAPI + 异步 SQLAlchemy，MySQL 8.4 采用 2 库 × 4 表（8 分片）确定性路由；抢券防超卖由 Redis Lua 原子执行并经 ARQ 异步落库；百万行 Excel 推送采用只读流式分批入队与 psutil 峰值 RSS 观测。</p>
         </div>
-        <button id='refresh-shards' class='text-xs px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 hover:bg-sky-500/30'>刷新</button>
+        <button id='system-info-close' type='button' class='shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-muted hover:bg-bg hover:text-ink'>收起</button>
       </div>
-      <div id='shard-chart' class='h-56 mt-3'></div>
     </section>
 
-    <section class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-      <h2 class='text-base font-semibold text-white'>3. 百万行 Excel 流式推送 · RSS 内存监控</h2>
-      <p class='text-xs text-slate-400 mt-1'>上传 .xlsx 后按 1000 行/批入队，并轮询任务进度与峰值 RSS。</p>
-      <div class='mt-4 grid grid-cols-[1fr_auto] gap-2 text-xs'>
-        <label class='text-slate-300'>模板 ID<input id='batch-template-id' type='text' inputmode='numeric' pattern='[0-9]+' value='9001' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300 self-end'>XLSX 文件<input id='batch-file' type='file' accept='.xlsx' class='mt-1 block max-w-[220px] text-slate-400' /></label>
+    <div class='flex flex-wrap items-center justify-between gap-3'>
+      <div class='min-w-0'>
+        <h1 class='text-[24px] font-bold leading-[32px] tracking-tight text-ink sm:text-[30px] sm:leading-[40px]'>分发与领取概览</h1>
+        <p class='mt-0.5 text-[13px] leading-5 text-muted'>实时查看 8 分片行数、并发抢券结果、模板校验轨迹与批量推送进度。</p>
       </div>
-      <button id='batch-submit' class='mt-3 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs px-3 py-2'>上传并推送</button>
-      <div class='mt-4 h-2 rounded bg-slate-800 overflow-hidden'><div id='batch-progress-bar' class='h-full w-0 bg-emerald-400 transition-all'></div></div>
-      <div id='batch-progress-text' class='mt-2 text-xs text-slate-300'>等待上传</div>
-      <div id='batch-stats' class='mt-1 text-xs text-slate-400'></div>
-      <div id='batch-chart' class='h-40 mt-2'></div>
+      <div class='flex shrink-0 items-center gap-2'>
+        <button id='open-template-drawer' type='button' class='inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brandHover'>
+          <svg class='h-4 w-4 shrink-0' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' aria-hidden='true'>
+            <path d='M8 3.5v9M3.5 8h9' />
+          </svg>
+          <span>创建券模板</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 KPI Metrics Strip -->
+    <section aria-label='关键观测指标' class='panel-card mt-4 grid grid-cols-2 divide-y divide-line lg:grid-cols-4 lg:divide-x lg:divide-y-0'>
+      <div class='p-4 sm:px-5 sm:py-4'>
+        <p class='text-[13px] font-medium text-muted'>本轮成功领取</p>
+        <div class='mt-1 flex items-baseline gap-1.5'>
+          <span id='kpi-claim-success' class='text-2xl font-bold tracking-tight text-ink sm:text-[28px]'>—</span>
+          <span class='text-[13px] font-medium text-muted'>张</span>
+        </div>
+        <p id='kpi-claim-success-sub' class='mt-0.5 text-[12px] text-muted'>点击开始压测后更新</p>
+      </div>
+
+      <div class='p-4 sm:px-5 sm:py-4'>
+        <p class='text-[13px] font-medium text-muted'>浏览器测得 QPS</p>
+        <div class='mt-1 flex items-baseline gap-1.5'>
+          <span id='kpi-claim-qps' class='text-2xl font-bold tracking-tight text-ink sm:text-[28px]'>—</span>
+          <span class='text-[13px] font-medium text-muted'>QPS</span>
+        </div>
+        <p id='kpi-claim-qps-sub' class='mt-0.5 text-[12px] text-muted'>本轮客户端并发吞吐</p>
+      </div>
+
+      <div class='p-4 sm:px-5 sm:py-4'>
+        <p class='text-[13px] font-medium text-muted'>P99 延迟</p>
+        <div class='mt-1 flex items-baseline gap-1.5'>
+          <span id='kpi-claim-p99' class='text-2xl font-bold tracking-tight text-ink sm:text-[28px]'>—</span>
+          <span class='text-[13px] font-medium text-muted'>ms</span>
+        </div>
+        <p id='kpi-claim-p99-sub' class='mt-0.5 text-[12px] text-muted'>本轮请求 99 分位耗时</p>
+      </div>
+
+      <div class='p-4 sm:px-5 sm:py-4'>
+        <p class='text-[13px] font-medium text-muted'>批任务峰值 RSS</p>
+        <div class='mt-1 flex items-baseline gap-1.5'>
+          <span id='kpi-batch-rss' class='text-2xl font-bold tracking-tight text-ink sm:text-[28px]'>—</span>
+          <span class='text-[13px] font-medium text-muted'>MB</span>
+        </div>
+        <p id='kpi-batch-rss-sub' class='mt-0.5 text-[12px] text-muted'>当前批任务内存峰值</p>
+      </div>
     </section>
 
-    <section class="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-      <h2 class='text-base font-semibold text-white'>4. Redis Lua 高并发抢券 · 防超卖压测台</h2>
-      <p class='text-xs text-slate-400 mt-1'>浏览器并发调用领取 API，实时统计 QPS、P99、售罄与限领拦截。</p>
-      <div class='mt-4 grid grid-cols-2 gap-2 text-xs'>
-        <label class='text-slate-300'>模板 ID<input id='claim-template-id' type='text' inputmode='numeric' pattern='[0-9]+' value='9001' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>初始库存<input id='claim-stock' type='number' min='0' value='100' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>请求数<input id='claim-requests' type='number' min='1' value='300' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='text-slate-300'>并发度<input id='claim-concurrency' type='number' min='1' value='50' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-        <label class='col-span-2 text-slate-300'>用户 ID 起始值<input id='claim-user-base' type='number' min='1' value='1000000' class='mt-1 w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-slate-100' /></label>
-      </div>
-      <button id='claim-run' class='mt-3 rounded bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-semibold text-xs px-3 py-2'>开始并发压测</button>
-      <div id='claim-stats' class='mt-3 text-xs text-slate-300 leading-6'></div>
-      <div id='claim-chart' class='h-36 mt-2'></div>
-    </section>
+    <!-- Main 2-column grid with independent panel heights -->
+    <div class='mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-2'>
+
+      <!-- Panel 1: Shards Distribution -->
+      <section aria-labelledby='shards-heading' class='panel-card p-5'>
+        <div class='flex flex-wrap items-center justify-between gap-2'>
+          <div>
+            <h2 id='shards-heading' class='text-base font-semibold leading-6 text-ink'>分片行数分布</h2>
+            <p id='shard-summary' class='mt-0.5 text-[13px] text-muted'>实时快照 · 2 库 × 4 表</p>
+          </div>
+          <div class='flex items-center gap-2'>
+            <div class='inline-flex rounded-[10px] bg-bg p-0.5' role='group' aria-label='分片表类型'>
+              <button id='shard-mode-user' type='button' aria-pressed='true' class='seg-btn'>用户券</button>
+              <button id='shard-mode-template' type='button' aria-pressed='false' class='seg-btn'>券模板</button>
+            </div>
+            <button id='refresh-shards' type='button' class='inline-flex min-h-[34px] items-center gap-1 rounded-[10px] border border-line bg-panel px-2.5 py-1 text-[13px] font-medium text-ink transition hover:border-brand hover:text-brand'>
+              <svg class='h-3.5 w-3.5 shrink-0' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>
+                <path d='M13.5 8a5.5 5.5 0 1 1-1.4-3.7M13.5 3v2.8h-2.8' />
+              </svg>
+              <span>刷新</span>
+            </button>
+          </div>
+        </div>
+
+        <div id='shard-status-note' hidden class='mt-3 rounded-xl border border-line bg-bg px-3.5 py-2.5 text-[13px] text-muted'></div>
+        <div id='shard-chart' class='mt-3 h-56 w-full'></div>
+        <div id='shard-fallback-table' hidden class='mt-3 overflow-x-auto'></div>
+
+        <div class='mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-[13px]'>
+          <div class='flex items-center gap-4'>
+            <span class='inline-flex items-center gap-1.5 font-medium text-brand'>
+              <span class='h-2.5 w-2.5 rounded-sm bg-brand' aria-hidden='true'></span>
+              <span>数据库 0 (T0–T3)</span>
+            </span>
+            <span class='inline-flex items-center gap-1.5 font-medium text-tealShard'>
+              <span class='h-2.5 w-2.5 rounded-sm bg-tealShard' aria-hidden='true'></span>
+              <span>数据库 1 (T0–T3)</span>
+            </span>
+          </div>
+          <span id='shard-total-badge' class='text-muted'>总计 — 行</span>
+        </div>
+      </section>
+
+      <!-- Panel 2: Concurrent Claim Load Test -->
+      <section aria-labelledby='claim-heading' class='panel-card p-5'>
+        <div class='flex flex-wrap items-center justify-between gap-2'>
+          <div>
+            <h2 id='claim-heading' class='text-base font-semibold leading-6 text-ink'>并发抢券压测</h2>
+            <p class='mt-0.5 text-[13px] text-muted'>Redis Lua 原子扣减 · 防超卖验证</p>
+          </div>
+          <span id='claim-status-pill' class='inline-flex items-center rounded-md bg-bg px-2.5 py-1 text-[12px] font-semibold text-muted'>待运行</span>
+        </div>
+
+        <!-- Conclusion First -->
+        <div class='mt-4 rounded-xl border border-line bg-bg/60 p-4'>
+          <div class='flex flex-wrap items-baseline justify-between gap-2'>
+            <div class='flex items-baseline gap-2'>
+              <span id='claim-headline-ok' class='text-[32px] font-bold leading-none tracking-tight text-ink'>—</span>
+              <span id='claim-headline-total' class='text-[13px] text-muted'>尚未执行压测</span>
+            </div>
+            <span id='claim-expected-note' class='text-[12px] text-muted'>预期成功 = min(请求数, 初始库存)</span>
+          </div>
+
+          <div class='mt-3 h-2 w-full overflow-hidden rounded-full bg-line/80'>
+            <div id='claim-ratio-bar' class='h-full w-0 rounded-full bg-brand transition-all duration-300'></div>
+          </div>
+
+          <div class='mt-3 grid grid-cols-3 gap-2 text-[12px] sm:grid-cols-6'>
+            <div class='rounded-lg bg-panel px-2 py-1.5 ring-1 ring-line/80'>
+              <span class='block text-muted'>成功</span>
+              <span id='cnt-ok' class='font-semibold text-success'>—</span>
+            </div>
+            <div class='rounded-lg bg-panel px-2 py-1.5 ring-1 ring-line/80'>
+              <span class='block text-muted'>未找到</span>
+              <span id='cnt-not-found' class='font-semibold text-ink'>—</span>
+            </div>
+            <div class='rounded-lg bg-panel px-2 py-1.5 ring-1 ring-line/80'>
+              <span class='block text-muted'>非有效期</span>
+              <span id='cnt-window' class='font-semibold text-ink'>—</span>
+            </div>
+            <div class='rounded-lg bg-panel px-2 py-1.5 ring-1 ring-line/80'>
+              <span class='block text-muted'>售罄</span>
+              <span id='cnt-sold-out' class='font-semibold text-ink'>—</span>
+            </div>
+            <div class='rounded-lg bg-panel px-2 py-1.5 ring-1 ring-line/80'>
+              <span class='block text-muted'>限领</span>
+              <span id='cnt-limit' class='font-semibold text-ink'>—</span>
+            </div>
+            <div class='rounded-lg bg-panel px-2 py-1.5 ring-1 ring-line/80'>
+              <span class='block text-muted'>错误</span>
+              <span id='cnt-error' class='font-semibold text-danger'>—</span>
+            </div>
+          </div>
+
+          <p id='claim-stats' class='mt-2.5 text-[12px] leading-5 text-muted'>本轮结果仅代表当前浏览器并发请求，不直接证明数据库最终一致性。</p>
+        </div>
+
+        <!-- Parameters & Action -->
+        <div class='mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3'>
+          <label class='col-span-2 block text-[12px] font-medium text-muted sm:col-span-2'>
+            模板 ID
+            <input id='claim-template-id' type='text' inputmode='numeric' pattern='[0-9]+' value='9001' class='field-input mt-1' />
+          </label>
+          <label class='block text-[12px] font-medium text-muted'>
+            初始库存
+            <input id='claim-stock' type='number' min='0' value='100' class='field-input mt-1' />
+          </label>
+          <label class='block text-[12px] font-medium text-muted'>
+            请求数
+            <input id='claim-requests' type='number' min='1' value='300' class='field-input mt-1' />
+          </label>
+          <label class='block text-[12px] font-medium text-muted'>
+            并发度
+            <input id='claim-concurrency' type='number' min='1' value='50' class='field-input mt-1' />
+          </label>
+          <label class='col-span-2 block text-[12px] font-medium text-muted sm:col-span-1'>
+            用户 ID 起始值
+            <input id='claim-user-base' type='number' min='1' value='1000000' class='field-input mt-1' />
+          </label>
+        </div>
+
+        <div class='mt-4 flex flex-wrap items-center justify-between gap-3'>
+          <button id='claim-run' type='button' class='inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brandHover disabled:cursor-not-allowed disabled:opacity-60'>开始并发压测</button>
+          <span class='text-[12px] text-muted'>创建新模板后会自动回填模板 ID 与库存</span>
+        </div>
+
+        <div id='claim-chart' hidden class='mt-4 h-36 w-full'></div>
+      </section>
+
+      <!-- Panel 3: Template Validation Chain & Idempotency -->
+      <section aria-labelledby='validation-heading' class='panel-card p-5'>
+        <div class='flex flex-wrap items-center justify-between gap-2'>
+          <div>
+            <h2 id='validation-heading' class='text-base font-semibold leading-6 text-ink'>模板校验与幂等</h2>
+            <p class='mt-0.5 text-[13px] text-muted'>责任链按序校验参数，相同 Idempotency-Key 重复提交返回 HTTP 409。</p>
+          </div>
+          <button id='open-template-drawer-secondary' type='button' class='inline-flex min-h-[34px] items-center rounded-[10px] border border-line bg-panel px-3 py-1 text-[13px] font-medium text-brand transition hover:border-brand hover:bg-brand/5'>创建模板</button>
+        </div>
+
+        <ol id='validation-trace' class='mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2' aria-label='校验责任链轨迹'></ol>
+
+        <div id='template-result-box' class='mt-3 rounded-xl border border-line bg-bg/60 px-3.5 py-3 text-[13px] leading-5'>
+          <div id='template-result' class='break-all font-medium text-muted'>尚未提交模板。点击「创建券模板」可体验 4 节点校验与 409 幂等拦截。</div>
+        </div>
+
+        <details id='template-raw-details' hidden class='mt-3 text-[13px]'>
+          <summary class='inline-flex items-center gap-1 font-medium text-muted hover:text-ink'>
+            <span>查看技术详情</span>
+          </summary>
+          <pre id='template-raw-json' class='mt-2 max-h-48 overflow-auto rounded-xl bg-codeBg p-3 text-[12px] leading-5 text-slate-200'></pre>
+        </details>
+      </section>
+
+      <!-- Panel 4: Streaming Excel Batch Push -->
+      <section aria-labelledby='batch-heading' class='panel-card p-5'>
+        <div class='flex flex-wrap items-center justify-between gap-2'>
+          <div>
+            <h2 id='batch-heading' class='text-base font-semibold leading-6 text-ink'>Excel 批量推送</h2>
+            <p class='mt-0.5 text-[13px] text-muted'>流式分批入队 ARQ，实时追踪处理进度与峰值 RSS 内存。</p>
+          </div>
+          <span id='batch-status-pill' class='inline-flex items-center rounded-md bg-bg px-2.5 py-1 text-[12px] font-semibold text-muted'>等待上传</span>
+        </div>
+
+        <div class='mt-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end'>
+          <label class='block text-[12px] font-medium text-muted'>
+            模板 ID
+            <input id='batch-template-id' type='text' inputmode='numeric' pattern='[0-9]+' value='9001' class='field-input mt-1' />
+          </label>
+          <label class='block text-[12px] font-medium text-muted'>
+            XLSX 文件
+            <input id='batch-file' type='file' accept='.xlsx' class='mt-1 block w-full text-[13px] text-muted file:mr-2.5 file:rounded-lg file:border file:border-line file:bg-bg file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-ink hover:file:border-brand' />
+          </label>
+          <button id='batch-submit' type='button' class='inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[10px] bg-brand px-4 py-2 text-sm font-semibold text-white transition hover:bg-brandHover disabled:cursor-not-allowed disabled:opacity-60'>上传并推送</button>
+        </div>
+
+        <div class='mt-4'>
+          <div class='flex items-center justify-between gap-2 text-[13px]'>
+            <span id='batch-progress-text' class='font-medium text-ink'>等待上传 .xlsx 文件</span>
+            <span id='batch-percent-label' class='font-semibold text-brand'>0%</span>
+          </div>
+          <div class='mt-1.5 h-2 w-full overflow-hidden rounded-full bg-line/80'>
+            <div id='batch-progress-bar' class='h-full w-0 rounded-full bg-brand transition-all duration-300'></div>
+          </div>
+          <p id='batch-denominator-note' class='mt-1 text-[12px] text-muted'>按已知总行数计算总体进度；若仅返回入队数则标注分母。</p>
+        </div>
+
+        <div class='mt-3 grid grid-cols-2 gap-2 text-[12px] sm:grid-cols-5'>
+          <div class='rounded-lg bg-bg/70 px-2.5 py-2'>
+            <span class='block text-muted'>总行数</span>
+            <span id='batch-total' class='font-semibold text-ink'>—</span>
+          </div>
+          <div class='rounded-lg bg-bg/70 px-2.5 py-2'>
+            <span class='block text-muted'>已入队</span>
+            <span id='batch-enqueued' class='font-semibold text-ink'>—</span>
+          </div>
+          <div class='rounded-lg bg-bg/70 px-2.5 py-2'>
+            <span class='block text-muted'>已处理</span>
+            <span id='batch-processed' class='font-semibold text-ink'>—</span>
+          </div>
+          <div class='rounded-lg bg-bg/70 px-2.5 py-2'>
+            <span class='block text-muted'>新增落库</span>
+            <span id='batch-persisted' class='font-semibold text-success'>—</span>
+          </div>
+          <div class='col-span-2 rounded-lg bg-bg/70 px-2.5 py-2 sm:col-span-1'>
+            <span class='block text-muted'>峰值 RSS</span>
+            <span id='batch-rss' class='font-semibold text-ink'>—</span>
+          </div>
+        </div>
+
+        <div id='batch-stats' class='mt-2 text-[12px] text-muted'></div>
+        <div id='batch-error-callout' hidden class='mt-2 rounded-xl border border-danger/25 bg-dangerBg px-3 py-2 text-[12px] font-medium text-danger'></div>
+        <div id='batch-chart' hidden class='mt-3 h-40 w-full'></div>
+      </section>
+    </div>
   </main>
 
-  <div id='global-error' class='fixed bottom-4 right-4 max-w-md rounded-lg border border-rose-500/40 bg-rose-950/90 px-4 py-2 text-xs text-rose-200 hidden'></div>
+  <!-- Template Creation Drawer / Modal -->
+  <div id='template-drawer' class='drawer-backdrop' role='dialog' aria-modal='true' aria-labelledby='drawer-title' hidden>
+    <div class='drawer-panel'>
+      <div class='flex items-center justify-between border-b border-line px-5 py-4'>
+        <div>
+          <h2 id='drawer-title' class='text-base font-semibold text-ink'>创建优惠券模板</h2>
+          <p class='mt-0.5 text-[12px] text-muted'>提交后将依次执行 4 节点责任链校验并路由至对应分表</p>
+        </div>
+        <button id='close-template-drawer' type='button' aria-label='关闭对话框' class='inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted transition hover:bg-bg hover:text-ink'>
+          <svg class='h-5 w-5' viewBox='0 0 20 20' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' aria-hidden='true'>
+            <path d='M5 5l10 10M15 5L5 15' />
+          </svg>
+        </button>
+      </div>
+
+      <form id='template-form' class='flex-1 space-y-5 overflow-y-auto px-5 py-4'>
+        <fieldset class='space-y-3'>
+          <legend class='text-[13px] font-semibold text-ink'>基本信息</legend>
+          <label class='block text-[12px] font-medium text-muted'>
+            优惠券名称
+            <input id='tpl-name' required maxlength='128' value='满100减20' class='field-input mt-1' />
+          </label>
+          <div class='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <label class='block text-[12px] font-medium text-muted'>
+              商家编号（0 = 全平台通用券）
+              <input id='tpl-shop' required type='number' min='0' step='1' value='10001' class='field-input mt-1' />
+            </label>
+            <label class='block text-[12px] font-medium text-muted'>
+              券类型
+              <select id='tpl-type' class='field-input mt-1'>
+                <option value='1'>立减券</option>
+                <option value='2' selected>满减券</option>
+                <option value='3'>折扣券</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class='space-y-3 border-t border-line pt-4'>
+          <legend class='text-[13px] font-semibold text-ink'>优惠规则</legend>
+          <div class='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <label id='wrap-tpl-threshold' class='block text-[12px] font-medium text-muted'>
+              门槛金额（元）
+              <input id='tpl-threshold' type='number' min='0' step='0.01' value='100' class='field-input mt-1' />
+            </label>
+            <label id='wrap-tpl-discount' class='block text-[12px] font-medium text-muted'>
+              减免金额（元）
+              <input id='tpl-discount' type='number' min='0' step='0.01' value='20' class='field-input mt-1' />
+            </label>
+            <label id='wrap-tpl-rate' class='block text-[12px] font-medium text-muted' hidden>
+              折扣率 (0, 1)，如 0.85 表示 8.5 折
+              <input id='tpl-rate' type='number' min='0.01' max='0.99' step='0.01' placeholder='0.85' class='field-input mt-1' />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class='space-y-3 border-t border-line pt-4'>
+          <legend class='text-[13px] font-semibold text-ink'>库存与有效期</legend>
+          <div class='grid grid-cols-2 gap-3'>
+            <label class='block text-[12px] font-medium text-muted'>
+              发行库存
+              <input id='tpl-stock' required type='number' min='1' value='1000' class='field-input mt-1' />
+            </label>
+            <label class='block text-[12px] font-medium text-muted'>
+              单人限领
+              <input id='tpl-limit' required type='number' min='1' value='1' class='field-input mt-1' />
+            </label>
+          </div>
+          <div class='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <label class='block text-[12px] font-medium text-muted'>
+              生效时间
+              <input id='tpl-start' required type='datetime-local' class='field-input mt-1' />
+            </label>
+            <label class='block text-[12px] font-medium text-muted'>
+              过期时间
+              <input id='tpl-end' required type='datetime-local' class='field-input mt-1' />
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class='space-y-2 border-t border-line pt-4'>
+          <div class='flex items-center justify-between gap-2'>
+            <legend class='text-[13px] font-semibold text-ink'>幂等键（Idempotency-Key）</legend>
+            <button id='tpl-idem-regen' type='button' class='text-[12px] font-medium text-brand hover:underline'>生成新键</button>
+          </div>
+          <label class='block text-[12px] text-muted'>
+            保留原键再次提交可验证 HTTP 409 重复提交拦截
+            <input id='tpl-idem' value='demo-template-1' class='field-input mt-1' />
+          </label>
+        </fieldset>
+
+        <div id='drawer-inline-feedback' hidden class='rounded-xl border px-3.5 py-2.5 text-[13px] leading-5'></div>
+
+        <div class='sticky bottom-0 flex items-center justify-end gap-2 border-t border-line bg-panel pt-3'>
+          <button id='cancel-template-drawer' type='button' class='inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-line bg-panel px-4 py-2 text-sm font-medium text-ink transition hover:border-brand hover:text-brand'>取消</button>
+          <button id='tpl-submit-btn' type='submit' class='inline-flex min-h-[44px] items-center justify-center rounded-[10px] bg-brand px-5 py-2 text-sm font-semibold text-white transition hover:bg-brandHover disabled:cursor-not-allowed disabled:opacity-60'>提交创建</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id='global-error' role='alert' class='fixed bottom-4 right-4 z-50 hidden max-w-md rounded-xl border border-danger/25 bg-dangerBg px-4 py-2.5 text-[13px] font-medium text-danger shadow-drawer'></div>
 
   <script>
     const byId = (id) => document.getElementById(id);
     const charts = {};
     let batchTimer = null;
     let batchHistory = [];
+    let shardData = null;
+    let shardMode = "user";
+    let lastFocusTrigger = null;
+
+    const VALIDATION_NODES = [
+      { handler: "NotNullParamHandler", order: 10, label: "空参检查" },
+      { handler: "BasicRuleHandler", order: 20, label: "规则校验" },
+      { handler: "TimeWindowHandler", order: 30, label: "时间窗口" },
+      { handler: "StockAndLimitHandler", order: 40, label: "库存与限领" },
+    ];
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = String(text);
+      return node;
+    }
+
+    function fmtNum(val) {
+      const n = Number(val);
+      return Number.isFinite(n) ? n.toLocaleString("zh-CN") : "—";
+    }
 
     function showError(message) {
-      const el = byId("global-error");
-      el.textContent = message;
-      el.classList.remove("hidden");
+      const box = byId("global-error");
+      box.textContent = message;
+      box.classList.remove("hidden");
       clearTimeout(showError.timer);
-      showError.timer = setTimeout(() => el.classList.add("hidden"), 6000);
+      showError.timer = setTimeout(() => box.classList.add("hidden"), 6000);
     }
 
     async function api(url, options = {}) {
       const response = await fetch(url, options);
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        const detail = typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail || data);
-        const error = new Error(detail);
+        const detail = typeof data.detail === "string"
+          ? data.detail
+          : (data.detail && typeof data.detail.message === "string" ? data.detail.message : JSON.stringify(data.detail || data));
+        const error = new Error(detail || `HTTP ${response.status}`);
+        error.status = response.status;
         error.data = data;
         throw error;
       }
@@ -116,12 +660,57 @@
     function renderTrace(steps) {
       const list = byId("validation-trace");
       list.replaceChildren();
-      for (const step of steps || []) {
-        const item = document.createElement("li");
-        item.className = `rounded border px-2 py-1 ${step.passed ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-rose-500/30 bg-rose-500/10 text-rose-300"}`;
-        item.textContent = `${step.order}. ${step.handler} · ${step.message}`;
-        list.appendChild(item);
+      const map = new Map();
+      for (const s of steps || []) {
+        map.set(s.handler, s);
       }
+      const hasAny = (steps || []).length > 0;
+      for (const node of VALIDATION_NODES) {
+        const step = map.get(node.handler);
+        const li = document.createElement("li");
+        let badgeText = "待执行";
+        let badgeClass = "bg-bg text-muted";
+        let borderClass = "border-line bg-panel";
+        let detailText = node.handler;
+
+        if (step) {
+          if (step.passed) {
+            badgeText = "通过";
+            badgeClass = "bg-successBg text-success";
+            borderClass = "border-success/25 bg-successBg/30";
+            detailText = step.message || "OK";
+          } else {
+            badgeText = "失败";
+            badgeClass = "bg-dangerBg text-danger";
+            borderClass = "border-danger/30 bg-dangerBg/40";
+            detailText = step.message || "校验未通过";
+          }
+        } else if (hasAny) {
+          badgeText = "未执行";
+          badgeClass = "bg-bg text-muted";
+          borderClass = "border-line bg-bg/50";
+          detailText = "前置节点未通过，已短路";
+        }
+
+        li.className = `rounded-xl border px-3 py-2.5 ${borderClass}`;
+        const top = el("div", "flex items-center justify-between gap-2");
+        top.appendChild(el("span", "text-[13px] font-semibold text-ink", `${node.order}. ${node.label}`));
+        top.appendChild(el("span", `rounded-md px-2 py-0.5 text-[11px] font-semibold ${badgeClass}`, badgeText));
+        li.appendChild(top);
+        li.appendChild(el("p", "mt-1 break-words text-[12px] text-muted", detailText));
+        list.appendChild(li);
+      }
+    }
+
+    function setRawDetails(payload) {
+      const details = byId("template-raw-details");
+      const pre = byId("template-raw-json");
+      if (!payload) {
+        details.hidden = true;
+        return;
+      }
+      pre.textContent = JSON.stringify(payload, null, 2);
+      details.hidden = false;
     }
 
     function localInputValue(date) {
@@ -131,104 +720,412 @@
 
     async function checkHealth() {
       const badge = byId("health-badge");
+      const dot = byId("health-dot");
+      const text = byId("health-text");
       try {
         const data = await api("/api/v1/health");
-        badge.textContent = data.status === "ok" ? "服务正常" : "异常";
+        if (data.status === "ok") {
+          badge.className = "inline-flex items-center gap-1.5 rounded-full bg-successBg px-2.5 py-1 text-[12px] font-semibold text-success";
+          dot.className = "h-2 w-2 rounded-full bg-success";
+          text.textContent = "服务正常";
+        } else {
+          badge.className = "inline-flex items-center gap-1.5 rounded-full bg-warnBg px-2.5 py-1 text-[12px] font-semibold text-warn";
+          dot.className = "h-2 w-2 rounded-full bg-warn";
+          text.textContent = "服务异常";
+        }
       } catch {
-        badge.textContent = "连接失败";
+        badge.className = "inline-flex items-center gap-1.5 rounded-full bg-dangerBg px-2.5 py-1 text-[12px] font-semibold text-danger";
+        dot.className = "h-2 w-2 rounded-full bg-danger";
+        text.textContent = "连接失败";
       }
+    }
+
+    /* Drawer focus trap & lifecycle */
+    function getDrawerFocusable() {
+      const drawer = byId("template-drawer");
+      return Array.from(drawer.querySelectorAll("button:not([disabled]), input:not([disabled]):not([hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])"))
+        .filter((node) => node.offsetParent !== null);
+    }
+
+    function openTemplateDrawer(trigger) {
+      lastFocusTrigger = trigger || document.activeElement;
+      const drawer = byId("template-drawer");
+      drawer.hidden = false;
+      byId("drawer-inline-feedback").hidden = true;
+      document.body.style.overflow = "hidden";
+      const focusables = getDrawerFocusable();
+      if (focusables.length) focusables[0].focus();
+    }
+
+    function closeTemplateDrawer() {
+      const drawer = byId("template-drawer");
+      if (drawer.hidden) return;
+      drawer.hidden = true;
+      document.body.style.overflow = "";
+      if (lastFocusTrigger && typeof lastFocusTrigger.focus === "function") {
+        lastFocusTrigger.focus();
+      }
+    }
+
+    function syncCouponTypeFields() {
+      const type = Number(byId("tpl-type").value);
+      const wrapThreshold = byId("wrap-tpl-threshold");
+      const wrapDiscount = byId("wrap-tpl-discount");
+      const wrapRate = byId("wrap-tpl-rate");
+      if (type === 1) {
+        wrapThreshold.hidden = true;
+        wrapDiscount.hidden = false;
+        wrapRate.hidden = true;
+      } else if (type === 3) {
+        wrapThreshold.hidden = false;
+        wrapDiscount.hidden = true;
+        wrapRate.hidden = false;
+      } else {
+        wrapThreshold.hidden = false;
+        wrapDiscount.hidden = false;
+        wrapRate.hidden = true;
+      }
+    }
+
+    byId("tpl-type").addEventListener("change", syncCouponTypeFields);
+    byId("tpl-idem-regen").addEventListener("click", () => {
+      byId("tpl-idem").value = `demo-tpl-${Date.now().toString(36)}`;
+    });
+
+    byId("open-template-drawer").addEventListener("click", (e) => openTemplateDrawer(e.currentTarget));
+    byId("open-template-drawer-secondary").addEventListener("click", (e) => openTemplateDrawer(e.currentTarget));
+    byId("close-template-drawer").addEventListener("click", closeTemplateDrawer);
+    byId("cancel-template-drawer").addEventListener("click", closeTemplateDrawer);
+    byId("template-drawer").addEventListener("click", (e) => {
+      if (e.target === byId("template-drawer")) closeTemplateDrawer();
+    });
+    document.addEventListener("keydown", (e) => {
+      const drawer = byId("template-drawer");
+      if (drawer.hidden) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeTemplateDrawer();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusables = getDrawerFocusable();
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    byId("system-info-toggle").addEventListener("click", () => {
+      const panel = byId("system-info-panel");
+      const open = panel.hidden;
+      panel.hidden = !open;
+      byId("system-info-toggle").setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    byId("system-info-close").addEventListener("click", () => {
+      byId("system-info-panel").hidden = true;
+      byId("system-info-toggle").setAttribute("aria-expanded", "false");
+    });
+
+    function setDrawerFeedback(message, tone) {
+      const box = byId("drawer-inline-feedback");
+      box.textContent = message;
+      box.className = "rounded-xl border px-3.5 py-2.5 text-[13px] leading-5 font-medium " + (
+        tone === "success"
+          ? "border-success/25 bg-successBg text-success"
+          : tone === "warn"
+            ? "border-warn/30 bg-warnBg text-warn"
+            : "border-danger/25 bg-dangerBg text-danger"
+      );
+      box.hidden = false;
     }
 
     byId("template-form").addEventListener("submit", async (event) => {
       event.preventDefault();
+      const submitBtn = byId("tpl-submit-btn");
+      submitBtn.disabled = true;
       try {
+        const type = Number(byId("tpl-type").value);
         const payload = {
           name: byId("tpl-name").value,
           shop_number: Number(byId("tpl-shop").value),
-          coupon_type: Number(byId("tpl-type").value),
-          threshold_amount: byId("tpl-threshold").value,
-          discount_amount: byId("tpl-discount").value,
-          discount_rate: byId("tpl-rate").value || null,
+          coupon_type: type,
+          threshold_amount: type === 1 ? "0" : (byId("tpl-threshold").value || "0"),
+          discount_amount: type === 3 ? "0" : (byId("tpl-discount").value || "0"),
+          discount_rate: type === 3 ? (byId("tpl-rate").value || null) : null,
           stock: Number(byId("tpl-stock").value),
           limit_per_user: Number(byId("tpl-limit").value),
           valid_start_time: new Date(byId("tpl-start").value).toISOString(),
           valid_end_time: new Date(byId("tpl-end").value).toISOString(),
         };
-        const headers = {"Content-Type": "application/json"};
+        const headers = { "Content-Type": "application/json" };
         const idem = byId("tpl-idem").value.trim();
         if (idem) headers["Idempotency-Key"] = idem;
-        const data = await api("/api/v1/templates", {method: "POST", headers, body: JSON.stringify(payload)});
-        byId("template-result").textContent = `模板 ${data.template_id} → ${data.shard_db}.${data.shard_table}`;
+        const data = await api("/api/v1/templates", { method: "POST", headers, body: JSON.stringify(payload) });
+
+        byId("template-result-box").className = "mt-3 rounded-xl border border-success/25 bg-successBg/50 px-3.5 py-3 text-[13px] leading-5";
+        byId("template-result").className = "break-all font-medium text-success";
+        byId("template-result").textContent = `创建成功 · 模板 ${data.template_id} → 落库 ${data.shard_db}.${data.shard_table}`;
         byId("batch-template-id").value = String(data.template_id);
         byId("claim-template-id").value = String(data.template_id);
         byId("claim-stock").value = byId("tpl-stock").value;
         renderTrace(data.validation_trace);
+        setRawDetails(data);
+        setDrawerFeedback(`模板 ${data.template_id} 已创建并回填至推送与压测面板。保留当前幂等键再次提交可验证 HTTP 409。`, "success");
+        loadShards();
       } catch (error) {
-        if (error.data && error.data.detail && error.data.detail.validation_trace) {
-          renderTrace(error.data.detail.validation_trace);
+        if (error.status === 409) {
+          byId("template-result-box").className = "mt-3 rounded-xl border border-warn/30 bg-warnBg/60 px-3.5 py-3 text-[13px] leading-5";
+          byId("template-result").className = "break-all font-medium text-warn";
+          byId("template-result").textContent = `重复提交已拦截（HTTP 409）· ${error.message}`;
+          setRawDetails(error.data || { status: 409, detail: error.message });
+          setDrawerFeedback(`HTTP 409 幂等拦截：${error.message}`, "warn");
+        } else {
+          if (error.data && error.data.detail && error.data.detail.validation_trace) {
+            renderTrace(error.data.detail.validation_trace);
+          }
+          byId("template-result-box").className = "mt-3 rounded-xl border border-danger/25 bg-dangerBg/60 px-3.5 py-3 text-[13px] leading-5";
+          byId("template-result").className = "break-all font-medium text-danger";
+          byId("template-result").textContent = `校验或创建失败（HTTP ${error.status || "ERR"}）· ${error.message}`;
+          setRawDetails(error.data || { error: error.message });
+          setDrawerFeedback(`提交未通过：${error.message}`, "error");
         }
         showError(error.message);
+      } finally {
+        submitBtn.disabled = false;
       }
     });
 
+    /* Shards Chart & Table Fallback */
+    function renderShardFallbackTable(list) {
+      const container = byId("shard-fallback-table");
+      container.replaceChildren();
+      const table = el("table", "w-full border-collapse text-left text-[13px]");
+      const thead = document.createElement("thead");
+      const headRow = el("tr", "border-b border-line text-muted");
+      ["分片槽", "逻辑库", "物理表", "行数"].forEach((h) => headRow.appendChild(el("th", "py-1.5 pr-3 font-medium", h)));
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      for (const s of list) {
+        const tr = el("tr", "border-b border-line/60");
+        tr.appendChild(el("td", "py-1.5 pr-3 text-muted", `Slot ${s.slot}`));
+        tr.appendChild(el("td", "py-1.5 pr-3 font-medium text-ink", s.db));
+        tr.appendChild(el("td", "py-1.5 pr-3 text-muted", s.table));
+        tr.appendChild(el("td", "py-1.5 font-semibold text-ink", fmtNum(s.rows)));
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      container.appendChild(table);
+    }
+
+    function renderShardView() {
+      if (!shardData) return;
+      const list = shardMode === "template" ? shardData.template_shards : shardData.user_coupon_shards;
+      const total = list.reduce((sum, s) => sum + Number(s.rows || 0), 0);
+      byId("shard-total-badge").textContent = `总计 ${fmtNum(total)} 行`;
+      byId("shard-summary").textContent = shardMode === "template"
+        ? "当前快照 · 券模板表 (t_coupon_template_0..3)"
+        : "当前快照 · 用户券表 (t_user_coupon_0..3)";
+
+      const note = byId("shard-status-note");
+      const chartBox = byId("shard-chart");
+      const fallbackTable = byId("shard-fallback-table");
+
+      if (!window.echarts) {
+        note.textContent = "图表库 ECharts 未加载，已切换为表格展示当前 8 分片行数。";
+        note.hidden = false;
+        chartBox.hidden = true;
+        renderShardFallbackTable(list);
+        fallbackTable.hidden = false;
+        return;
+      }
+
+      fallbackTable.hidden = true;
+      chartBox.hidden = false;
+      if (total === 0) {
+        note.textContent = "当前 8 个分片均为 0 行。创建模板或发起抢券后可点击刷新查看分布。";
+        note.hidden = false;
+      } else {
+        note.hidden = true;
+      }
+
+      if (!charts.shards) charts.shards = echarts.init(chartBox);
+      const labels = list.map((s) => `T${s.slot % 4}`);
+      charts.shards.setOption({
+        backgroundColor: "transparent",
+        grid: { left: 42, right: 16, top: 28, bottom: 28 },
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "shadow" },
+          formatter: (params) => {
+            const p = params && params[0];
+            if (!p) return "";
+            const s = list[p.dataIndex];
+            return `${s.db}.${s.table}\n行数：${fmtNum(s.rows)}`;
+          },
+        },
+        xAxis: {
+          type: "category",
+          data: labels,
+          axisLine: { lineStyle: { color: "#DEE3EC" } },
+          axisTick: { show: false },
+          axisLabel: { color: "#59657A", fontSize: 12 },
+        },
+        yAxis: {
+          type: "value",
+          minInterval: 1,
+          axisLabel: { color: "#59657A", fontSize: 11 },
+          splitLine: { lineStyle: { color: "#EEF1F6" } },
+        },
+        series: [{
+          name: shardMode === "template" ? "券模板行数" : "用户券行数",
+          type: "bar",
+          barMaxWidth: 34,
+          label: { show: true, position: "top", color: "#172032", fontSize: 11 },
+          data: list.map((s, idx) => ({
+            value: Number(s.rows || 0),
+            itemStyle: {
+              color: idx < 4 ? "#2C52DE" : "#0F766E",
+              borderRadius: [6, 6, 0, 0],
+            },
+          })),
+        }],
+      });
+      charts.shards.resize();
+    }
+
     async function loadShards() {
+      const note = byId("shard-status-note");
       try {
-        if (!window.echarts) {
-          byId("shard-chart").textContent = "ECharts CDN 加载失败";
-          return;
-        }
-        const data = await api("/api/v1/dashboard/shards");
-        const labels = data.user_coupon_shards.map((s) => `${s.db}.${s.table.replace("t_user_coupon_", "t")}`);
-        if (!charts.shards) charts.shards = echarts.init(byId("shard-chart"));
-        charts.shards.setOption({
-          backgroundColor: "transparent",
-          tooltip: {trigger: "axis"},
-          legend: {textStyle: {color: "#94a3b8"}},
-          xAxis: {type: "category", data: labels, axisLabel: {color: "#94a3b8", fontSize: 10, rotate: 20}},
-          yAxis: {type: "value", axisLabel: {color: "#94a3b8"}, splitLine: {lineStyle: {color: "#1e293b"}}},
-          series: [
-            {name: "模板行数", type: "bar", data: data.template_shards.map((s) => s.rows), itemStyle: {color: "#38bdf8", borderRadius: [4, 4, 0, 0]}},
-            {name: "用户券行数", type: "bar", data: data.user_coupon_shards.map((s) => s.rows), itemStyle: {color: "#34d399", borderRadius: [4, 4, 0, 0]}},
-          ],
-        });
+        shardData = await api("/api/v1/dashboard/shards");
+        renderShardView();
       } catch (error) {
+        note.textContent = `分片查询失败：${error.message}。请检查数据库连接后点击刷新重试。`;
+        note.hidden = false;
         showError(`分片查询失败：${error.message}`);
       }
     }
 
+    byId("shard-mode-user").addEventListener("click", () => {
+      shardMode = "user";
+      byId("shard-mode-user").setAttribute("aria-pressed", "true");
+      byId("shard-mode-template").setAttribute("aria-pressed", "false");
+      renderShardView();
+    });
+    byId("shard-mode-template").addEventListener("click", () => {
+      shardMode = "template";
+      byId("shard-mode-template").setAttribute("aria-pressed", "true");
+      byId("shard-mode-user").setAttribute("aria-pressed", "false");
+      renderShardView();
+    });
     byId("refresh-shards").addEventListener("click", loadShards);
 
+    /* Batch Push */
     function updateBatchChart() {
+      const box = byId("batch-chart");
+      box.hidden = false;
       if (!window.echarts) {
-        byId("batch-chart").textContent = "ECharts CDN 加载失败";
+        box.textContent = "ECharts 未加载，无法绘制趋势曲线（上方数值已实时更新）。";
         return;
       }
-      if (!charts.batch) charts.batch = echarts.init(byId("batch-chart"));
+      if (!charts.batch) charts.batch = echarts.init(box);
       charts.batch.setOption({
         backgroundColor: "transparent",
-        tooltip: {trigger: "axis"},
-        legend: {textStyle: {color: "#94a3b8"}},
-        xAxis: {type: "category", data: batchHistory.map((p) => p.label)},
-        yAxis: {type: "value", axisLabel: {color: "#94a3b8"}, splitLine: {lineStyle: {color: "#1e293b"}}},
+        grid: { left: 48, right: 16, top: 28, bottom: 24 },
+        tooltip: { trigger: "axis" },
+        legend: { top: 0, textStyle: { color: "#59657A", fontSize: 11 } },
+        xAxis: {
+          type: "category",
+          data: batchHistory.map((p) => p.label),
+          axisLine: { lineStyle: { color: "#DEE3EC" } },
+          axisLabel: { color: "#59657A", fontSize: 10 },
+        },
+        yAxis: {
+          type: "value",
+          axisLabel: { color: "#59657A", fontSize: 11 },
+          splitLine: { lineStyle: { color: "#EEF1F6" } },
+        },
         series: [
-          {name: "已入队", type: "line", smooth: true, data: batchHistory.map((p) => p.enqueued), itemStyle: {color: "#38bdf8"}},
-          {name: "已处理", type: "line", smooth: true, data: batchHistory.map((p) => p.processed), itemStyle: {color: "#a78bfa"}},
-          {name: "已落库", type: "line", smooth: true, data: batchHistory.map((p) => p.persisted), itemStyle: {color: "#34d399"}},
+          { name: "已入队", type: "line", smooth: true, showSymbol: false, data: batchHistory.map((p) => p.enqueued), itemStyle: { color: "#2C52DE" } },
+          { name: "已处理", type: "line", smooth: true, showSymbol: false, data: batchHistory.map((p) => p.processed), itemStyle: { color: "#7C3AED" } },
+          { name: "新增落库", type: "line", smooth: true, showSymbol: false, data: batchHistory.map((p) => p.persisted), itemStyle: { color: "#097254" } },
         ],
       });
+      charts.batch.resize();
+    }
+
+    function setBatchPill(status) {
+      const pill = byId("batch-status-pill");
+      if (status === "DONE") {
+        pill.className = "inline-flex items-center rounded-md bg-successBg px-2.5 py-1 text-[12px] font-semibold text-success";
+        pill.textContent = "已完成";
+      } else if (status === "FAILED") {
+        pill.className = "inline-flex items-center rounded-md bg-dangerBg px-2.5 py-1 text-[12px] font-semibold text-danger";
+        pill.textContent = "任务失败";
+      } else if (status === "RUNNING" || status === "QUEUED") {
+        pill.className = "inline-flex items-center rounded-md bg-brand/10 px-2.5 py-1 text-[12px] font-semibold text-brand";
+        pill.textContent = "推送中…";
+      } else {
+        pill.className = "inline-flex items-center rounded-md bg-bg px-2.5 py-1 text-[12px] font-semibold text-muted";
+        pill.textContent = "等待上传";
+      }
     }
 
     async function pollBatchTask(taskId) {
       try {
         const status = await api(`/api/v1/batch-pushes/${taskId}`);
-        const denominator = status.enqueued_rows || status.total_rows || 1;
-        const percent = Math.min(100, Math.round((status.processed_rows / denominator) * 100));
+        const totalRows = Number(status.total_rows || 0);
+        const enqueuedRows = Number(status.enqueued_rows || 0);
+        const processedRows = Number(status.processed_rows || 0);
+        const persistedRows = Number(status.persisted_rows || 0);
+        const peakRss = Number(status.peak_rss_mb || 0);
+
+        const useTotal = totalRows > 0;
+        const denominator = useTotal ? totalRows : (enqueuedRows || 1);
+        const percent = Math.min(100, Math.round((processedRows / denominator) * 100));
+
+        setBatchPill(status.status);
         byId("batch-progress-bar").style.width = `${percent}%`;
-        byId("batch-progress-text").textContent = `${status.status} · 已处理 ${status.processed_rows}/${status.enqueued_rows} · 新增 ${status.persisted_rows}`;
-        byId("batch-stats").textContent = `峰值 RSS ${status.peak_rss_mb.toFixed(2)} MB · 总行数 ${status.total_rows}`;
-        batchHistory.push({label: new Date().toLocaleTimeString(), enqueued: status.enqueued_rows, processed: status.processed_rows, persisted: status.persisted_rows});
+        byId("batch-percent-label").textContent = `${percent}%`;
+        byId("batch-denominator-note").textContent = useTotal
+          ? `进度分母：已知总行数 (${fmtNum(totalRows)})`
+          : `总行数未知，当前按已入队行数 (${fmtNum(enqueuedRows)}) 计算进度`;
+        byId("batch-progress-text").textContent = `${status.status} · 任务 ${taskId}`;
+        byId("batch-total").textContent = fmtNum(totalRows);
+        byId("batch-enqueued").textContent = fmtNum(enqueuedRows);
+        byId("batch-processed").textContent = fmtNum(processedRows);
+        byId("batch-persisted").textContent = fmtNum(persistedRows);
+        byId("batch-rss").textContent = `${peakRss.toFixed(1)} MB`;
+        byId("batch-stats").textContent = `已处理 ${fmtNum(processedRows)} / ${fmtNum(useTotal ? totalRows : enqueuedRows)} · 新增落库 ${fmtNum(persistedRows)} · 峰值 RSS ${peakRss.toFixed(2)} MB`;
+
+        byId("kpi-batch-rss").textContent = peakRss.toFixed(1);
+        byId("kpi-batch-rss-sub").textContent = `任务 #${String(taskId).slice(-6)} · ${status.status}`;
+
+        const errBox = byId("batch-error-callout");
+        if (status.status === "FAILED") {
+          errBox.textContent = `任务执行失败：${status.error_message || "请检查 Worker 日志或重试。"}`;
+          errBox.hidden = false;
+        } else {
+          errBox.hidden = true;
+        }
+
+        batchHistory.push({
+          label: new Date().toLocaleTimeString(),
+          enqueued: enqueuedRows,
+          processed: processedRows,
+          persisted: persistedRows,
+        });
         batchHistory = batchHistory.slice(-30);
         updateBatchChart();
+
         if (status.status !== "DONE" && status.status !== "FAILED") {
           batchTimer = setTimeout(() => pollBatchTask(taskId), 1000);
         }
@@ -244,19 +1141,25 @@
       form.append("template_id", byId("batch-template-id").value);
       form.append("file", file);
       byId("batch-submit").disabled = true;
+      byId("batch-error-callout").hidden = true;
       try {
-        const status = await api("/api/v1/batch-pushes", {method: "POST", body: form});
+        const status = await api("/api/v1/batch-pushes", { method: "POST", body: form });
         batchHistory = [];
-        byId("batch-progress-text").textContent = `任务 ${status.task_id} 已提交`;
+        setBatchPill("RUNNING");
+        byId("batch-progress-text").textContent = `任务 ${status.task_id} 已提交，正在轮询…`;
         if (batchTimer) clearTimeout(batchTimer);
         await pollBatchTask(status.task_id);
       } catch (error) {
+        setBatchPill("FAILED");
+        byId("batch-error-callout").textContent = `上传提交失败：${error.message}`;
+        byId("batch-error-callout").hidden = false;
         showError(error.message);
       } finally {
         byId("batch-submit").disabled = false;
       }
     });
 
+    /* Concurrent Claim Load Test */
     function percentile(values, p) {
       if (!values.length) return 0;
       const sorted = [...values].sort((a, b) => a - b);
@@ -270,11 +1173,20 @@
       const concurrency = Number(byId("claim-concurrency").value);
       const userBase = Number(byId("claim-user-base").value);
       if (requests <= 0 || concurrency <= 0) return showError("请求数与并发度必须大于 0");
-      byId("claim-run").disabled = true;
+
+      const runBtn = byId("claim-run");
+      const pill = byId("claim-status-pill");
+      runBtn.disabled = true;
+      runBtn.textContent = "压测运行中…";
+      pill.className = "inline-flex items-center rounded-md bg-brand/10 px-2.5 py-1 text-[12px] font-semibold text-brand";
+      pill.textContent = "进行中…";
+      byId("kpi-claim-success-sub").textContent = "本轮压测进行中（上方为上次结果）";
+
       const codes = {};
       const latencies = [];
       let next = 0;
       const started = performance.now();
+
       async function worker() {
         while (true) {
           const index = next++;
@@ -283,8 +1195,8 @@
           try {
             const response = await fetch("/api/v1/coupons/claim", {
               method: "POST",
-              headers: {"Content-Type": "application/json"},
-              body: JSON.stringify({user_id: userBase + index, template_id: templateId}),
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ user_id: userBase + index, template_id: templateId }),
             });
             const data = await response.json();
             const code = response.ok ? data.code : -1;
@@ -295,32 +1207,111 @@
           latencies.push(performance.now() - start);
         }
       }
+
       try {
-        await Promise.all(Array.from({length: Math.min(concurrency, requests)}, worker));
-        const elapsed = (performance.now() - started) / 1000;
+        await Promise.all(Array.from({ length: Math.min(concurrency, requests) }, worker));
+        const elapsed = Math.max(0.001, (performance.now() - started) / 1000);
+        const okCount = codes[0] || 0;
+        const notFoundCount = codes[1] || 0;
+        const windowCount = codes[2] || 0;
+        const soldOutCount = codes[3] || 0;
+        const limitCount = codes[4] || 0;
+        const errorCount = codes[-1] || 0;
         const expected = Math.min(requests, stock);
-        const consistent = (codes[0] || 0) === expected && !codes[-1] && !codes[1] && !codes[2];
-        byId("claim-stats").textContent = `QPS ${(requests / elapsed).toFixed(1)} · P99 ${percentile(latencies, 0.99).toFixed(1)} ms · 成功 ${codes[0] || 0} · 售罄 ${codes[3] || 0} · 限领 ${codes[4] || 0} · 错误 ${codes[-1] || 0} · 一致性 ${consistent ? "通过" : "需检查"}`;
+        const consistent = okCount === expected && !errorCount && !notFoundCount && !windowCount;
+        const qps = requests / elapsed;
+        const p99 = percentile(latencies, 0.99);
+
+        byId("kpi-claim-success").textContent = fmtNum(okCount);
+        byId("kpi-claim-success-sub").textContent = `本轮共 ${fmtNum(requests)} 次请求`;
+        byId("kpi-claim-qps").textContent = qps.toFixed(1);
+        byId("kpi-claim-qps-sub").textContent = `并发度 ${concurrency} · 耗时 ${elapsed.toFixed(2)}s`;
+        byId("kpi-claim-p99").textContent = p99.toFixed(1);
+        byId("kpi-claim-p99-sub").textContent = "本轮单次请求 P99";
+
+        byId("claim-headline-ok").textContent = fmtNum(okCount);
+        byId("claim-headline-total").textContent = `/ ${fmtNum(requests)} 次请求成功`;
+        byId("claim-expected-note").textContent = `按输入预期成功 ${fmtNum(expected)} 次`;
+        byId("claim-ratio-bar").style.width = `${Math.min(100, Math.round((okCount / requests) * 100))}%`;
+
+        byId("cnt-ok").textContent = fmtNum(okCount);
+        byId("cnt-not-found").textContent = fmtNum(notFoundCount);
+        byId("cnt-window").textContent = fmtNum(windowCount);
+        byId("cnt-sold-out").textContent = fmtNum(soldOutCount);
+        byId("cnt-limit").textContent = fmtNum(limitCount);
+        byId("cnt-error").textContent = fmtNum(errorCount);
+
+        if (consistent) {
+          pill.className = "inline-flex items-center rounded-md bg-successBg px-2.5 py-1 text-[12px] font-semibold text-success";
+          pill.textContent = "✓ 符合预期";
+        } else {
+          pill.className = "inline-flex items-center rounded-md bg-dangerBg px-2.5 py-1 text-[12px] font-semibold text-danger";
+          pill.textContent = "需核对结果";
+        }
+
+        byId("claim-stats").textContent = `QPS ${qps.toFixed(1)} · P99 ${p99.toFixed(1)} ms · 预期成功 ${expected} / 实际成功 ${okCount} · 仅反映本轮浏览器请求，不代表数据库最终一致性。`;
+
+        const chartBox = byId("claim-chart");
+        chartBox.hidden = false;
         if (window.echarts) {
-          if (!charts.claim) charts.claim = echarts.init(byId("claim-chart"));
+          if (!charts.claim) charts.claim = echarts.init(chartBox);
           charts.claim.setOption({
-          backgroundColor: "transparent",
-          tooltip: {trigger: "axis"},
-          xAxis: {type: "category", data: ["OK", "NOT_FOUND", "NOT_IN_WINDOW", "SOLD_OUT", "LIMIT", "ERROR"]},
-          yAxis: {type: "value", axisLabel: {color: "#94a3b8"}, splitLine: {lineStyle: {color: "#1e293b"}}},
-          series: [{name: "请求数", type: "bar", data: [codes[0] || 0, codes[1] || 0, codes[2] || 0, codes[3] || 0, codes[4] || 0, codes[-1] || 0], itemStyle: {color: "#e879f9", borderRadius: [4, 4, 0, 0]}}],
+            backgroundColor: "transparent",
+            grid: { left: 40, right: 12, top: 18, bottom: 26 },
+            tooltip: { trigger: "axis" },
+            xAxis: {
+              type: "category",
+              data: ["成功", "未找到", "非有效期", "售罄", "限领", "错误"],
+              axisLine: { lineStyle: { color: "#DEE3EC" } },
+              axisLabel: { color: "#59657A", fontSize: 11 },
+            },
+            yAxis: {
+              type: "value",
+              minInterval: 1,
+              axisLabel: { color: "#59657A", fontSize: 11 },
+              splitLine: { lineStyle: { color: "#EEF1F6" } },
+            },
+            series: [{
+              name: "请求数",
+              type: "bar",
+              barMaxWidth: 32,
+              data: [
+                { value: okCount, itemStyle: { color: "#097254", borderRadius: [5, 5, 0, 0] } },
+                { value: notFoundCount, itemStyle: { color: "#64748B", borderRadius: [5, 5, 0, 0] } },
+                { value: windowCount, itemStyle: { color: "#B54708", borderRadius: [5, 5, 0, 0] } },
+                { value: soldOutCount, itemStyle: { color: "#2C52DE", borderRadius: [5, 5, 0, 0] } },
+                { value: limitCount, itemStyle: { color: "#7C3AED", borderRadius: [5, 5, 0, 0] } },
+                { value: errorCount, itemStyle: { color: "#B42318", borderRadius: [5, 5, 0, 0] } },
+              ],
+            }],
           });
+          charts.claim.resize();
+        } else {
+          chartBox.textContent = "ECharts 未加载，上方计数卡片已展示完整分布。";
         }
       } finally {
-        byId("claim-run").disabled = false;
+        runBtn.disabled = false;
+        runBtn.textContent = "开始并发压测";
       }
     });
 
+    /* Init */
     const now = new Date();
     const later = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
     byId("tpl-start").value = localInputValue(now);
     byId("tpl-end").value = localInputValue(later);
-    window.addEventListener("resize", () => Object.values(charts).forEach((chart) => chart.resize()));
+    syncCouponTypeFields();
+    renderTrace([]);
+
+    window.addEventListener("resize", () => Object.values(charts).forEach((chart) => chart && chart.resize()));
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => Object.values(charts).forEach((chart) => chart && chart.resize()));
+      ["shard-chart", "batch-chart", "claim-chart"].forEach((id) => {
+        const node = byId(id);
+        if (node) ro.observe(node);
+      });
+    }
+
     checkHealth();
     loadShards();
   </script>

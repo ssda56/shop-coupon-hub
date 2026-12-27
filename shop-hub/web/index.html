@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Shop Hub · 电商交易演示台</title>
+  <title>Shop Hub · 精选桌面数码商店</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -11,28 +11,39 @@
         extend: {
           colors: {
             canvas: "#FFFFFF",
-            surface: "#F7F7F7",
-            ink: "#191919",
-            muted: "#707070",
-            line: "#E5E5E5",
-            brand: "#3665F3",
-            brandHover: "#2952CC",
-            deal: "#E53238",
-            dealSoft: "#FFF1F2",
-            success: "#16A34A",
-            warning: "#D97706",
+            surface: "#F4F5F7",
+            ink: "#19202A",
+            muted: "#606674",
+            line: "#E4E7EE",
+            brand: "#202534",
+            brandHover: "#333A52",
+            accent: "#414CCA",
+            mint: "#BCF2CC",
+            deal: "#B42318",
+            dealSoft: "#FEF3F2",
+            success: "#097254",
+            warning: "#B54708",
           },
           fontFamily: {
-            sans: ["Inter", '"PingFang SC"', '"Microsoft YaHei"', "sans-serif"],
+            sans: [
+              "-apple-system",
+              "BlinkMacSystemFont",
+              '"Segoe UI"',
+              '"PingFang SC"',
+              '"Hiragino Sans GB"',
+              '"Microsoft YaHei"',
+              "sans-serif",
+            ],
           },
           boxShadow: {
-            soft: "0 4px 12px rgba(0, 0, 0, 0.07)",
+            soft: "0 2px 10px rgba(25, 32, 42, 0.05)",
+            sheet: "0 20px 50px rgba(16, 20, 41, 0.18)",
           },
           transitionTimingFunction: {
             token: "cubic-bezier(0.3, 0, 0, 1)",
           },
           transitionDuration: {
-            token: "250ms",
+            token: "180ms",
           },
         },
       },
@@ -41,69 +52,140 @@
   <style>
     :root {
       --canvas: #FFFFFF;
-      --surface: #F7F7F7;
-      --ink: #191919;
-      --muted: #707070;
-      --line: #E5E5E5;
-      --brand: #3665F3;
-      --brand-hover: #2952CC;
-      --deal: #E53238;
-      --deal-soft: #FFF1F2;
-      --success: #16A34A;
-      --warning: #D97706;
-      --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.07);
+      --surface: #F4F5F7;
+      --ink: #19202A;
+      --muted: #606674;
+      --line: #E4E7EE;
+      --brand: #202534;
+      --brand-hover: #333A52;
+      --accent: #414CCA;
+      --mint: #BCF2CC;
+      --deal: #B42318;
+      --deal-soft: #FEF3F2;
+      --success: #097254;
+      --warning: #B54708;
+      --shadow-soft: 0 2px 10px rgba(25, 32, 42, 0.05);
       --ease-token: cubic-bezier(0.3, 0, 0, 1);
     }
     html { scroll-behavior: smooth; }
-    body { background: var(--canvas); color: var(--ink); font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif; }
-    .token-transition { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: 250ms; transition-timing-function: cubic-bezier(0.3, 0, 0, 1); }
-    .soft-shadow { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07); }
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .token-transition { transition-property: color, background-color, border-color, box-shadow, transform, opacity; transition-duration: 180ms; transition-timing-function: cubic-bezier(0.3, 0, 0, 1); }
+    .soft-shadow { box-shadow: 0 2px 10px rgba(25, 32, 42, 0.05); }
     .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.43; }
     .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb { background: #DDDDDD; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #D8DCE6; border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { scrollbar-width: none; }
     #catalog-category-nav, #catalog-sort-group { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
     [hidden] { display: none !important; }
-    #ai-fab-btn { position: fixed; right: 1rem; bottom: calc(5rem + env(safe-area-inset-bottom)); z-index: 35; }
-    @media (max-width: 767px) { #toast-container { bottom: calc(9.25rem + env(safe-area-inset-bottom)); } }
+    .brand-s-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background-color: var(--brand);
+      color: var(--mint);
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 22px;
+      line-height: 1;
+      transform: rotate(-8deg);
+    }
+    @media (max-width: 639px) {
+      .brand-s-mark { width: 30px; height: 30px; font-size: 19px; border-radius: 9px; }
+    }
+    .shop-hero {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border-radius: 24px;
+      background: linear-gradient(115deg, #EAEAFD 0%, #D9DAFA 55%, #C5C7F5 100%);
+    }
+    @media (max-width: 639px) {
+      .shop-hero { border-radius: 16px; }
+    }
+    .shop-hero-art {
+      position: absolute;
+      right: 2%;
+      top: 50%;
+      width: min(52%, 580px);
+      transform: translateY(-50%);
+      z-index: -1;
+      pointer-events: none;
+    }
+    @media (max-width: 639px) {
+      .shop-hero-art { width: 62%; right: -8%; top: 58%; }
+    }
+    .product-photo-btn:hover img { transform: scale(1.04); }
+    .product-photo-btn img { transition: transform 200ms cubic-bezier(0.3, 0, 0, 1); }
+    .skeleton-pulse { animation: shopPulse 1.4s ease-in-out infinite; }
+    @keyframes shopPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    #ai-fab-btn { position: fixed; right: 1rem; bottom: calc(4.75rem + env(safe-area-inset-bottom)); z-index: 35; }
+    @media (max-width: 767px) { #toast-container { bottom: calc(8.75rem + env(safe-area-inset-bottom)); } }
     @media (min-width: 768px) {
       #ai-fab-btn { right: 1.5rem; bottom: 1.5rem; }
-      #toast-container { bottom: 6rem; }
+      #toast-container { bottom: 5.5rem; }
+    }
+    @media (max-width: 340px) {
+      .shop-shell { padding-left: 12px !important; padding-right: 12px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden bg-canvas font-sans text-ink antialiased">
-  <header class="sticky top-0 z-30 border-b border-line bg-white">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-3 sm:px-6">
-      <div class="flex shrink-0 items-center gap-2">
-        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white" aria-hidden="true">
-          <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 8h14l-1.2 11.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8Z"></path>
-            <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
-          </svg>
-        </span>
-        <div>
-          <div class="text-lg font-bold tracking-tight text-ink">Shop Hub</div>
-          <div class="hidden text-[10px] text-muted md:block">零构建交易演示台</div>
-        </div>
-      </div>
-      <form id="search-form" class="hidden md:flex order-last mx-auto w-full max-w-2xl items-center rounded-full border border-line bg-surface p-1 pl-4 focus-within:border-brand focus-within:bg-white md:order-none md:w-auto md:flex-1">
-        <input id="search-input" type="search" placeholder="搜索商品关键词…" class="w-full bg-transparent text-base sm:text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" />
-        <button type="submit" class="ml-2 shrink-0 rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white token-transition hover:bg-brandHover">搜索</button>
-      </form>
-      <button id="mobile-search-trigger" type="button" class="flex md:hidden order-last w-full items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-left text-sm text-muted token-transition hover:border-brand" aria-label="打开商品搜索">
-        <span aria-hidden="true">🔍</span>
-        <span id="mobile-search-trigger-text" class="min-w-0 flex-1 truncate">搜索商品关键词…</span>
-      </button>
-      <div class="ml-auto flex shrink-0 items-center gap-2">
-        <span id="guest-badge" class="hidden inline-block max-w-[140px] truncate rounded-full bg-surface px-3 py-1.5 text-xs font-medium text-muted">游客模式</span>
-        <button id="auth-open-btn" type="button" class="max-w-[140px] truncate token-transition rounded-full bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brandHover sm:px-4 sm:py-2 sm:text-sm">登录 / 注册</button>
-        <button id="cart-toggle-btn" type="button" class="relative hidden shrink-0 items-center gap-2 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink token-transition hover:border-brand hover:text-brand md:flex">
-          🛒 购物车
-          <span id="cart-count" class="flex h-5 min-w-5 items-center justify-center rounded-full bg-deal px-1.5 text-[11px] font-bold text-white">0</span>
+  <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <div class="shop-shell mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-2.5 px-4 py-2.5 sm:px-6 md:h-[74px] md:flex-nowrap md:gap-x-5 md:py-0">
+      <div class="flex shrink-0 items-center gap-6">
+        <button id="brand-home-btn" type="button" class="flex shrink-0 items-center gap-2.5 text-left" aria-label="返回 Shop Hub 首页">
+          <span class="brand-s-mark shrink-0" aria-hidden="true">S</span>
+          <span class="text-[20px] font-bold tracking-tight text-ink sm:text-[22px]">Shop Hub</span>
         </button>
-        <button id="buyer-chat-btn" type="button" class="relative hidden shrink-0 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink token-transition hover:border-brand hover:text-brand md:flex">
-          💬 客服
-          <span id="buyer-chat-unread-wrap" class="hidden absolute -right-1 -top-1">
+        <nav class="hidden items-center gap-5 text-sm font-medium md:flex" aria-label="主导航">
+          <button id="header-shop-link" type="button" class="text-ink transition hover:text-accent">商城</button>
+          <a id="coupon-center-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-muted transition hover:text-accent">
+            <span>领券中心</span>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 11L11 5M6.5 5H11v4.5" />
+            </svg>
+          </a>
+        </nav>
+      </div>
+
+      <form id="search-form" class="hidden md:flex order-last mx-auto w-full max-w-md items-center gap-2 rounded-full bg-surface px-4 py-2 transition focus-within:bg-white focus-within:ring-2 focus-within:ring-accent/25 md:order-none md:flex-1">
+        <svg class="h-[18px] w-[18px] shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-4.2-4.2" />
+        </svg>
+        <input id="search-input" type="search" placeholder="搜索键盘、耳机、显示器…" class="w-full min-w-0 bg-transparent text-base sm:text-sm text-ink outline-none placeholder:text-muted" autocomplete="off" />
+        <button type="submit" class="shrink-0 rounded-full bg-brand px-3.5 py-1 text-xs font-semibold text-white token-transition hover:bg-brandHover">搜索</button>
+      </form>
+
+      <button id="mobile-search-trigger" type="button" class="flex md:hidden order-last w-full items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-left text-sm text-muted token-transition hover:ring-1 hover:ring-line" aria-label="打开商品搜索">
+        <svg class="h-[18px] w-[18px] shrink-0 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-4.2-4.2" />
+        </svg>
+        <span id="mobile-search-trigger-text" class="min-w-0 flex-1 truncate">搜索键盘、耳机、显示器…</span>
+      </button>
+
+      <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+        <span id="guest-badge" class="hidden">游客模式</span>
+        <button id="buyer-chat-btn" type="button" class="relative hidden shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-sm font-medium text-ink token-transition hover:text-accent md:flex">
+          <svg class="h-[18px] w-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6Z" />
+          </svg>
+          <span>客服</span>
+          <span id="buyer-chat-unread-wrap" class="hidden absolute -right-1 -top-0.5">
             <span id="buyer-chat-unread" class="flex h-4 min-w-4 items-center justify-center rounded-full bg-deal px-1 text-[10px] font-bold text-white">0</span>
           </span>
         </button>
@@ -119,144 +201,284 @@
             <button type="button" data-view="buyer" class="view-tab token-transition rounded-full px-3 py-1.5 text-xs font-medium">查看商城</button>
           </nav>
         </div>
-        <button id="auth-status" type="button" class="hidden max-w-[168px] items-center gap-2 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-xs font-medium text-brand token-transition hover:bg-[#E0E7FF]">
+        <button id="auth-open-btn" type="button" class="inline-flex min-h-[36px] max-w-[120px] shrink-0 items-center truncate rounded-full px-2.5 py-1.5 text-sm font-medium text-ink token-transition hover:text-accent">登录</button>
+        <button id="auth-status" type="button" class="hidden max-w-[156px] items-center gap-2 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-ink token-transition hover:bg-line/70">
           <span id="auth-status-avatar" class="flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-[10px] font-bold text-white"></span>
-          <span id="auth-status-name" class="min-w-0 max-w-[110px] truncate"></span>
+          <span id="auth-status-name" class="min-w-0 max-w-[100px] truncate"></span>
         </button>
-        <button id="logout-btn" type="button" class="hidden max-w-[140px] truncate token-transition rounded-full border border-line px-3 py-1.5 text-xs font-medium text-muted hover:border-deal hover:text-deal">退出登录</button>
+        <button id="logout-btn" type="button" class="hidden max-w-[100px] truncate rounded-full border border-line px-2.5 py-1 text-xs font-medium text-muted token-transition hover:border-deal hover:text-deal">退出</button>
+        <button id="cart-toggle-btn" type="button" class="relative flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1.5 text-sm font-medium text-ink token-transition hover:text-accent">
+          <svg class="h-[20px] w-[20px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 8h14l1 13H4L5 8Z" />
+            <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+          </svg>
+          <span class="hidden sm:inline">购物车</span>
+          <span id="cart-count" class="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-[12px] font-bold text-white">0</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 md:pb-6">
-    <section id="view-buyer" data-view-panel="buyer" class="space-y-8">
-      <div class="relative overflow-hidden rounded-3xl bg-[#F1F5FF] px-4 py-5 sm:px-10 sm:py-10">
-        <div class="relative z-10 max-w-2xl">
-          <span class="inline-flex items-center gap-1 rounded-full bg-dealSoft px-3 py-1 text-xs font-semibold text-deal">满减券联动活动 · 去优惠券中心领券</span>
-          <h1 class="mt-3 text-xl font-bold text-ink sm:text-3xl">好物满减，优惠券一键联动</h1>
-          <p class="mt-2 text-sm text-muted">从 coupon-hub 领取优惠券，结算试算自动展示可用券与推荐最优券。</p>
-          <a id="coupon-center-btn" href="#" target="_blank" rel="noopener noreferrer" class="mt-4 inline-block rounded-full bg-deal px-5 py-2.5 text-sm font-semibold text-white token-transition hover:bg-[#CC2A30]">去优惠券中心领券</a>
+  <main class="shop-shell mx-auto max-w-[1240px] px-4 pb-24 pt-4 sm:px-6 sm:pt-5 md:pb-10">
+    <section id="view-buyer" data-view-panel="buyer" class="space-y-5 sm:space-y-6">
+      <div id="buyer-hero" class="shop-hero px-4 py-5 sm:px-10 sm:py-8 md:min-h-[248px] md:flex md:items-center">
+        <div class="relative z-10 max-w-lg">
+          <span class="block text-[11px] font-bold tracking-[0.18em] text-[#454889] sm:text-xs">DESK SERIES / 01</span>
+          <h1 class="mt-2 text-[26px] font-bold leading-[1.2] tracking-tight text-ink sm:mt-3 sm:text-[44px] sm:leading-[1.15]">给桌面<span class="block sm:inline">换个心情</span></h1>
+          <p class="mt-2.5 hidden text-[15px] leading-relaxed text-[#555B70] sm:block">从一把趁手的键盘开始，打造清爽高效的个人工作区。</p>
+          <button id="hero-browse-btn" type="button" class="mt-4 inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-brand px-5 py-2 text-[13px] font-semibold text-white token-transition hover:bg-accent sm:mt-5 sm:min-h-[44px] sm:px-6 sm:text-sm">
+            <span id="hero-browse-label">浏览键鼠</span>
+            <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 11L11 5M6.5 5H11v4.5" />
+            </svg>
+          </button>
         </div>
-        <div class="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-[#DCE6FF]"></div>
-        <div class="pointer-events-none absolute -bottom-16 right-24 h-40 w-40 rounded-full bg-[#FFE4E6]"></div>
+        <svg class="shop-hero-art" viewBox="0 0 660 320" aria-hidden="true">
+          <g style="filter:drop-shadow(0 20px 14px rgba(36, 38, 87, 0.22))" transform="translate(76 142) rotate(-12) skewX(10) scale(1.22 1.02)">
+            <rect width="324" height="137" y="8" rx="12" fill="#55586C" />
+            <rect width="324" height="137" rx="12" fill="#FDFCF5" />
+            <g transform="translate(9 8)">
+              <rect width="19" height="19" rx="4" fill="#9AEFC5" />
+              <rect x="24" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="48" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="72" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="96" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="120" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="144" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="168" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="192" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="216" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="240" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="264" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="288" width="19" height="19" rx="4" fill="#878BBE" />
+            </g>
+            <g transform="translate(9 33)">
+              <rect width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="24" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="48" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="72" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="96" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="120" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="144" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="168" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="192" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="216" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="240" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="264" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="288" width="19" height="19" rx="4" fill="#878BBE" />
+            </g>
+            <g transform="translate(9 58)">
+              <rect width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="24" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="48" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="72" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="96" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="120" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="144" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="168" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="192" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="216" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="240" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="264" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="288" width="19" height="19" rx="4" fill="#9AEFC5" />
+            </g>
+            <g transform="translate(9 83)">
+              <rect width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="24" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="48" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="72" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="96" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="120" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="144" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="168" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="192" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="216" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="240" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="264" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="288" width="19" height="19" rx="4" fill="#878BBE" />
+            </g>
+            <g transform="translate(9 108)">
+              <rect width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="24" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="48" width="163" height="19" rx="4" fill="#9AEFC5" />
+              <rect x="216" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="240" width="19" height="19" rx="4" fill="#E6E7EE" />
+              <rect x="264" width="19" height="19" rx="4" fill="#878BBE" />
+              <rect x="288" width="19" height="19" rx="4" fill="#878BBE" />
+            </g>
+          </g>
+          <g style="filter:drop-shadow(0 18px 12px rgba(36, 38, 87, 0.2))" transform="translate(536 132) rotate(-12) scale(.88)">
+            <rect width="85" height="145" rx="43" fill="#464960" />
+            <rect width="85" height="137" rx="42" fill="#FDFCF7" />
+            <path d="M42 0V64M2 64H83" stroke="#C0C3D2" stroke-width="1.5" />
+            <rect x="36" y="20" width="12" height="27" rx="6" fill="#61658D" />
+          </g>
+        </svg>
       </div>
 
-      <div id="catalog-browse" class="min-w-0 scroll-mt-24 space-y-4">
-        <nav id="catalog-category-nav" class="scrollbar-thin flex w-full max-w-full gap-2 overflow-x-auto pb-1" aria-label="商品分类">
-        <button type="button" data-catalog-category="" aria-pressed="true" class="catalog-category-btn inline-flex shrink-0 items-center gap-2 rounded-full border border-brand bg-brand px-3.5 py-2 text-xs font-semibold text-white token-transition sm:text-sm"><span>全部</span><span data-catalog-category-count="all" class="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold text-white">0</span></button>
-        <button type="button" data-catalog-category="PERIPHERALS" aria-pressed="false" class="catalog-category-btn inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand sm:text-sm"><span>键鼠外设</span><span data-catalog-category-count="PERIPHERALS" class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-muted">0</span></button>
-        <button type="button" data-catalog-category="DISPLAY" aria-pressed="false" class="catalog-category-btn inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand sm:text-sm"><span>显示设备</span><span data-catalog-category-count="DISPLAY" class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-muted">0</span></button>
-        <button type="button" data-catalog-category="AUDIO" aria-pressed="false" class="catalog-category-btn inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand sm:text-sm"><span>音频耳机</span><span data-catalog-category-count="AUDIO" class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-muted">0</span></button>
-        <button type="button" data-catalog-category="CHARGING" aria-pressed="false" class="catalog-category-btn inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand sm:text-sm"><span>充电配件</span><span data-catalog-category-count="CHARGING" class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-muted">0</span></button>
-        <button type="button" data-catalog-category="ACCESSORIES" aria-pressed="false" class="catalog-category-btn inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand sm:text-sm"><span>桌面配件</span><span data-catalog-category-count="ACCESSORIES" class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-muted">0</span></button>
-        </nav>
-        <div id="catalog-toolbar" class="min-w-0 space-y-3 rounded-2xl border border-line bg-white p-3 soft-shadow sm:p-4">
-          <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-            <div class="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-              <span class="shrink-0 text-xs font-semibold text-muted">排序</span>
-              <div id="catalog-sort-group" class="scrollbar-thin flex max-w-full gap-2 overflow-x-auto pb-1" role="group" aria-label="排序方式">
-            <button type="button" data-catalog-sort="comprehensive" aria-pressed="true" class="catalog-sort-btn shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium token-transition border-brand bg-brand text-white">综合</button>
-            <button type="button" data-catalog-sort="sales_desc" aria-pressed="false" class="catalog-sort-btn shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium token-transition border-line bg-white text-ink hover:border-brand hover:text-brand">销量优先</button>
-            <button type="button" data-catalog-sort="price_asc" aria-pressed="false" class="catalog-sort-btn shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium token-transition border-line bg-white text-ink hover:border-brand hover:text-brand">价格升序</button>
-            <button type="button" data-catalog-sort="price_desc" aria-pressed="false" class="catalog-sort-btn shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium token-transition border-line bg-white text-ink hover:border-brand hover:text-brand">价格降序</button>
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="catalog-in-stock-toggle" type="button" role="switch" aria-checked="false" class="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-brand">
-                <span id="catalog-in-stock-track" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-line token-transition">
-                  <span id="catalog-in-stock-thumb" class="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow token-transition"></span>
-                </span>
-                <span>仅看有货</span>
-              </button>
-              <button id="catalog-reset-btn" type="button" class="inline-flex min-h-[36px] items-center justify-center rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink token-transition hover:border-brand hover:text-brand">重置筛选</button>
-            </div>
-          </div>
-          <div class="flex min-w-0 flex-col gap-3 border-t border-line pt-3 md:flex-row md:flex-wrap md:items-end">
-            <form id="catalog-price-form" class="grid min-w-0 grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-end" novalidate>
-              <label class="block min-w-0 text-[11px] font-medium text-muted">最低价
-                <input id="catalog-min-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" class="mt-1 w-full min-w-0 rounded-lg border border-line px-2.5 py-2 text-base text-ink outline-none focus:border-brand sm:w-24 sm:text-sm" />
-              </label>
-              <label class="block min-w-0 text-[11px] font-medium text-muted">最高价
-                <input id="catalog-max-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="不限" class="mt-1 w-full min-w-0 rounded-lg border border-line px-2.5 py-2 text-base text-ink outline-none focus:border-brand sm:w-24 sm:text-sm" />
-              </label>
-              <button id="catalog-price-apply-btn" type="submit" class="col-span-2 inline-flex min-h-[38px] items-center justify-center rounded-full border border-brand bg-white px-4 py-1.5 text-xs font-semibold text-brand token-transition hover:bg-[#EEF2FF] sm:col-span-1">应用</button>
-            </form>
-            <label class="block min-w-0 text-[11px] font-medium text-muted md:ml-auto md:w-52">按店铺筛选
-              <select id="catalog-shop-filter" class="mt-1 w-full min-w-0 rounded-lg border border-line bg-white px-2.5 py-2 text-base text-ink outline-none focus:border-brand sm:text-sm">
-                <option value="">全部店铺</option>
+      <div id="catalog-browse" class="min-w-0 scroll-mt-20 space-y-3">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <nav id="catalog-category-nav" class="no-scrollbar flex w-full max-w-full items-center gap-5 overflow-x-auto border-b border-line/70 md:w-auto md:gap-7 md:border-b-0" aria-label="商品分类">
+            <button type="button" data-catalog-category="" aria-pressed="true" class="catalog-category-btn shrink-0 border-b-2 border-ink pb-2.5 pt-1 text-sm font-bold text-ink token-transition"><span>全部</span><span data-catalog-category-count="all" class="ml-1 text-xs font-normal text-muted">0</span></button>
+            <button type="button" data-catalog-category="PERIPHERALS" aria-pressed="false" class="catalog-category-btn shrink-0 border-b-2 border-transparent pb-2.5 pt-1 text-sm font-medium text-muted token-transition hover:text-ink"><span>键鼠外设</span><span data-catalog-category-count="PERIPHERALS" class="ml-1 text-xs font-normal text-muted">0</span></button>
+            <button type="button" data-catalog-category="DISPLAY" aria-pressed="false" class="catalog-category-btn shrink-0 border-b-2 border-transparent pb-2.5 pt-1 text-sm font-medium text-muted token-transition hover:text-ink"><span>显示设备</span><span data-catalog-category-count="DISPLAY" class="ml-1 text-xs font-normal text-muted">0</span></button>
+            <button type="button" data-catalog-category="AUDIO" aria-pressed="false" class="catalog-category-btn shrink-0 border-b-2 border-transparent pb-2.5 pt-1 text-sm font-medium text-muted token-transition hover:text-ink"><span>音频耳机</span><span data-catalog-category-count="AUDIO" class="ml-1 text-xs font-normal text-muted">0</span></button>
+            <button type="button" data-catalog-category="CHARGING" aria-pressed="false" class="catalog-category-btn shrink-0 border-b-2 border-transparent pb-2.5 pt-1 text-sm font-medium text-muted token-transition hover:text-ink"><span>充电配件</span><span data-catalog-category-count="CHARGING" class="ml-1 text-xs font-normal text-muted">0</span></button>
+            <button type="button" data-catalog-category="ACCESSORIES" aria-pressed="false" class="catalog-category-btn shrink-0 border-b-2 border-transparent pb-2.5 pt-1 text-sm font-medium text-muted token-transition hover:text-ink"><span>桌面配件</span><span data-catalog-category-count="ACCESSORIES" class="ml-1 text-xs font-normal text-muted">0</span></button>
+          </nav>
+
+          <div class="flex shrink-0 items-center justify-between gap-2 md:justify-end">
+            <p id="product-count" class="text-[13px] text-muted md:hidden">正在加载商品…</p>
+            <div class="flex items-center gap-2">
+              <label for="catalog-sort-select" class="sr-only">排序方式</label>
+              <select id="catalog-sort-select" aria-label="排序方式" class="min-h-[38px] rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink outline-none token-transition hover:border-ink/40 focus:border-accent sm:text-sm">
+                <option value="comprehensive">综合排序</option>
+                <option value="sales_desc">销量优先</option>
+                <option value="price_asc">价格升序</option>
+                <option value="price_desc">价格降序</option>
               </select>
-            </label>
+              <button id="catalog-filter-open-btn" type="button" aria-expanded="false" aria-controls="catalog-toolbar" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-line bg-white px-3.5 py-1.5 text-[13px] font-medium text-ink token-transition hover:border-ink/40 sm:text-sm">
+                <span>筛选</span>
+                <svg class="h-4 w-4 text-muted" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <path d="M2.5 4h11M4.5 8h7M6.5 12h3" />
+                </svg>
+                <span id="catalog-filter-dot" class="hidden h-2 w-2 rounded-full bg-accent" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Filter Chips & Search Summary -->
+        <div id="catalog-active-bar" class="hidden flex-wrap items-center justify-between gap-2 text-[13px]">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <span id="product-filter-hint" class="sr-only"></span>
+            <div id="catalog-active-chips" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <button id="search-clear-btn" type="button" class="hidden text-xs font-medium text-accent hover:underline">清空搜索</button>
+            <button id="catalog-clear-all-chips" type="button" class="text-xs font-medium text-muted hover:text-ink">清除全部</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Filter Panel (Desktop Overlay / Mobile Bottom Sheet) -->
+        <div id="catalog-filter-backdrop" class="fixed inset-0 z-40 hidden items-end justify-center bg-black/35 md:items-center md:justify-end">
+          <div id="catalog-toolbar" role="dialog" aria-modal="true" aria-labelledby="catalog-filter-title" class="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl bg-white shadow-sheet md:h-[100dvh] md:max-h-none md:max-w-md md:rounded-none">
+            <div class="flex items-center justify-between border-b border-line px-5 py-4">
+              <h2 id="catalog-filter-title" class="text-base font-bold text-ink">筛选商品</h2>
+              <button id="catalog-filter-close-btn" type="button" class="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink token-transition hover:bg-line" aria-label="关闭筛选">
+                <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+              </button>
+            </div>
+            <form id="catalog-price-form" class="flex-1 space-y-5 overflow-y-auto px-5 py-5" novalidate>
+              <div class="hidden" id="catalog-sort-group" role="group" aria-label="排序方式">
+                <button type="button" data-catalog-sort="comprehensive" aria-pressed="true" class="catalog-sort-btn">综合</button>
+                <button type="button" data-catalog-sort="sales_desc" aria-pressed="false" class="catalog-sort-btn">销量优先</button>
+                <button type="button" data-catalog-sort="price_asc" aria-pressed="false" class="catalog-sort-btn">价格升序</button>
+                <button type="button" data-catalog-sort="price_desc" aria-pressed="false" class="catalog-sort-btn">价格降序</button>
+              </div>
+              <div>
+                <div class="text-sm font-semibold text-ink">价格区间（元）</div>
+                <div class="mt-2.5 grid grid-cols-2 gap-3">
+                  <label class="block text-xs font-medium text-muted">最低价
+                    <input id="catalog-min-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" class="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base text-ink outline-none focus:border-accent sm:text-sm" />
+                  </label>
+                  <label class="block text-xs font-medium text-muted">最高价
+                    <input id="catalog-max-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="不限" class="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base text-ink outline-none focus:border-accent sm:text-sm" />
+                  </label>
+                </div>
+              </div>
+              <div class="border-t border-line pt-4">
+                <label class="block text-sm font-semibold text-ink">按店铺筛选
+                  <select id="catalog-shop-filter" class="mt-2 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-base font-normal text-ink outline-none focus:border-accent sm:text-sm">
+                    <option value="">全部店铺</option>
+                  </select>
+                </label>
+              </div>
+              <div class="flex items-center justify-between border-t border-line pt-4">
+                <div>
+                  <div class="text-sm font-semibold text-ink">仅看有货</div>
+                  <div class="text-xs text-muted">隐藏当前已售罄的商品</div>
+                </div>
+                <button id="catalog-in-stock-toggle" type="button" role="switch" aria-checked="false" class="inline-flex min-h-[36px] items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-ink/40">
+                  <span id="catalog-in-stock-track" class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full bg-line token-transition">
+                    <span id="catalog-in-stock-thumb" class="inline-block h-4 w-4 translate-x-0.5 rounded-full bg-white shadow token-transition"></span>
+                  </span>
+                  <span>仅看有货</span>
+                </button>
+              </div>
+              <div class="sticky bottom-0 flex items-center gap-2.5 border-t border-line bg-white pt-4" style="padding-bottom: env(safe-area-inset-bottom);">
+                <button id="catalog-reset-btn" type="button" class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink token-transition hover:border-ink/40">重置筛选</button>
+                <button id="catalog-filter-cancel-btn" type="button" class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-muted token-transition hover:text-ink">取消</button>
+                <button id="catalog-price-apply-btn" type="submit" class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white token-transition hover:bg-brandHover">应用筛选</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 class="text-xl font-bold text-ink">精选商品</h2>
-          <p id="product-count" class="mt-1 text-sm text-muted">正在加载商品…</p>
-        </div>
-        <div class="flex min-w-0 flex-wrap items-center gap-2">
-          <div id="product-filter-hint" class="min-w-0 break-words text-xs text-muted"></div>
-          <button id="search-clear-btn" type="button" class="hidden rounded-full border border-line px-3 py-1 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand">清空搜索</button>
+      <div id="product-grid" class="grid grid-cols-2 gap-x-3 gap-y-5 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4 lg:gap-y-8"></div>
+      <div id="product-empty" class="hidden rounded-2xl border border-line bg-surface/60 p-10 text-center text-sm text-muted">
+        <p id="product-empty-text">暂无商品，请确认已执行演示种子脚本。</p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          <button id="product-empty-reset" type="button" class="hidden inline-flex min-h-[40px] items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-ink token-transition hover:border-ink/40">清除筛选条件</button>
+          <button id="product-empty-retry" type="button" class="hidden inline-flex min-h-[40px] items-center justify-center rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white token-transition hover:bg-brandHover">重新加载</button>
         </div>
       </div>
-      <div id="product-grid" class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4"></div>
-      <div id="product-empty" class="hidden rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">暂无商品，请确认已执行演示种子脚本。</div>
-      <div id="catalog-pagination" class="flex min-w-0 max-w-full flex-col items-center gap-3 pt-1">
+      <div id="catalog-pagination" class="flex min-w-0 max-w-full flex-col items-center gap-3 pt-2">
         <p id="catalog-pagination-summary" class="text-center text-xs text-muted" aria-live="polite">共 0 件商品</p>
         <nav id="catalog-pager" role="navigation" aria-label="商品分页" class="hidden flex w-full min-w-0 max-w-full flex-wrap items-center justify-center gap-2 sm:flex-nowrap">
-          <button id="catalog-prev-btn" type="button" class="order-1 inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink token-transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-ink">上一页</button>
+          <button id="catalog-prev-btn" type="button" class="order-1 inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink token-transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-45">上一页</button>
           <div id="catalog-page-numbers" class="order-3 flex w-full min-w-0 max-w-full flex-wrap items-center justify-center gap-1.5 sm:order-2 sm:w-auto"></div>
-          <button id="catalog-next-btn" type="button" class="order-2 inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink token-transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-line disabled:hover:text-ink sm:order-3">下一页</button>
+          <button id="catalog-next-btn" type="button" class="order-2 inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-semibold text-ink token-transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-45 sm:order-3">下一页</button>
         </nav>
         <label id="catalog-page-size-wrap" class="hidden flex items-center justify-center gap-2 text-xs text-muted">
           每页显示
-          <select id="catalog-page-size" class="min-h-[36px] rounded-lg border border-line bg-white px-2.5 py-1.5 text-base text-ink outline-none focus:border-brand sm:text-sm">
+          <select id="catalog-page-size" class="min-h-[36px] rounded-full border border-line bg-white px-3 py-1.5 text-base text-ink outline-none focus:border-accent sm:text-sm">
             <option value="8" selected>8 件</option>
             <option value="12">12 件</option>
             <option value="16">16 件</option>
           </select>
         </label>
       </div>
-
     </section>
 
     <section id="view-profile" data-view-panel="profile" class="hidden min-w-0 space-y-5">
-      <div id="profile-login-required" class="hidden rounded-3xl border border-line bg-surface p-8 text-center">
-        <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white text-3xl soft-shadow" aria-hidden="true">👤</div>
+      <div id="profile-login-required" class="hidden rounded-3xl border border-line bg-surface p-10 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white text-ink soft-shadow" aria-hidden="true">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" /></svg>
+        </div>
         <h2 class="mt-4 text-xl font-bold text-ink">登录后查看个人中心</h2>
         <p class="mt-2 text-sm text-muted">请登录或注册账号，管理订单、优惠券、收藏、足迹与收货地址。</p>
         <button id="profile-login-btn" type="button" class="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white token-transition hover:bg-brandHover">登录 / 注册</button>
       </div>
       <div id="profile-content" class="hidden min-w-0 space-y-5">
-        <section class="relative overflow-hidden rounded-3xl border border-line bg-white p-4 soft-shadow sm:p-6">
-          <div class="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#EEF2FF]"></div>
-          <div class="relative flex flex-wrap items-center gap-4">
-            <div id="profile-avatar" class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-2xl font-bold text-white"></div>
+        <section class="rounded-3xl border border-line bg-white p-5 sm:p-6">
+          <div class="flex flex-wrap items-center gap-4">
+            <div id="profile-avatar" class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand text-xl font-bold text-mint sm:h-20 sm:w-20 sm:text-2xl"></div>
             <div class="min-w-0 flex-1">
               <div class="flex min-w-0 flex-wrap items-center gap-2">
                 <h1 id="profile-display-name" class="max-w-full truncate text-xl font-bold text-ink sm:text-2xl">—</h1>
-                <span id="profile-role-badge" class="rounded-full bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-semibold text-brand">买家</span>
+                <span id="profile-role-badge" class="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink">买家</span>
               </div>
               <p id="profile-username" class="mt-1 break-all text-xs text-muted">@—</p>
             </div>
           </div>
-          <div class="relative mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div class="rounded-2xl bg-surface p-3">
-              <div class="text-[11px] text-muted">订单数</div>
-              <div id="profile-stat-orders" class="mt-1 text-xl font-bold text-ink">0</div>
+          <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-2xl bg-surface p-3.5">
+              <div class="text-xs text-muted">订单数</div>
+              <div id="profile-stat-orders" class="mt-1 text-2xl font-bold text-ink">0</div>
             </div>
-            <div class="rounded-2xl bg-surface p-3">
-              <div class="text-[11px] text-muted">可用券数</div>
-              <div id="profile-stat-coupons" class="mt-1 text-xl font-bold text-ink">0</div>
+            <div class="rounded-2xl bg-surface p-3.5">
+              <div class="text-xs text-muted">可用券数</div>
+              <div id="profile-stat-coupons" class="mt-1 text-2xl font-bold text-ink">0</div>
             </div>
-            <div class="rounded-2xl bg-surface p-3">
-              <div class="text-[11px] text-muted">收藏数</div>
-              <div id="profile-stat-favorites" class="mt-1 text-xl font-bold text-ink">0</div>
+            <div class="rounded-2xl bg-surface p-3.5">
+              <div class="text-xs text-muted">收藏数</div>
+              <div id="profile-stat-favorites" class="mt-1 text-2xl font-bold text-ink">0</div>
             </div>
-            <div class="rounded-2xl bg-surface p-3">
-              <div class="text-[11px] text-muted">足迹数</div>
-              <div id="profile-stat-history" class="mt-1 text-xl font-bold text-ink">0</div>
+            <div class="rounded-2xl bg-surface p-3.5">
+              <div class="text-xs text-muted">足迹数</div>
+              <div id="profile-stat-history" class="mt-1 text-2xl font-bold text-ink">0</div>
             </div>
           </div>
         </section>
@@ -287,7 +509,7 @@
               <h2 class="text-xl font-bold text-ink">优惠券包</h2>
               <p class="mt-0.5 text-xs text-muted">面额、门槛与有效期以 coupon-hub 实时数据为准</p>
             </div>
-            <a id="profile-coupon-center-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[38px] items-center justify-center rounded-full bg-deal px-4 py-1.5 text-xs font-semibold text-white token-transition hover:bg-[#CC2A30]">去优惠券中心领券</a>
+            <a id="profile-coupon-center-btn" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[38px] items-center justify-center rounded-full bg-brand px-4 py-1.5 text-xs font-semibold text-white token-transition hover:bg-brandHover">去优惠券中心领券</a>
           </div>
           <div id="profile-coupon-filters" class="scrollbar-thin flex max-w-full gap-2 overflow-x-auto pb-1" role="group" aria-label="优惠券状态筛选">
             <button type="button" data-profile-coupon-status="ALL" aria-pressed="true" class="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium token-transition border-brand bg-brand text-white"><span>全部</span><span data-profile-coupon-count="ALL" class="ml-1 opacity-80">0</span></button>
@@ -422,49 +644,51 @@
 
     <section id="view-product-detail" data-view-panel="product-detail" class="hidden space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <button id="product-detail-back" type="button" class="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink token-transition hover:border-brand hover:text-brand">← 返回商品列表</button>
+        <button id="product-detail-back" type="button" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink token-transition hover:border-ink/40">
+          <svg class="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" /></svg>
+          <span>返回商品列表</span>
+        </button>
         <div class="flex items-center gap-2 text-sm text-muted">
-          <span aria-hidden="true">🏪</span>
           <span id="product-detail-shop-label" class="font-medium text-ink">店铺 #— 官方店</span>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,460px)_1fr]">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,500px)_1fr] lg:gap-10">
         <div>
-          <div id="product-detail-image-stage" class="flex h-72 w-full items-center justify-center overflow-hidden rounded-3xl bg-surface sm:h-96"></div>
+          <div id="product-detail-image-stage" class="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[20px] bg-surface"></div>
         </div>
         <div class="min-w-0 space-y-4">
           <div class="flex flex-wrap items-center gap-2">
-            <span id="product-detail-shop-tag" class="inline-flex items-center rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-semibold text-brand">店铺 #— 官方店</span>
-            <span class="inline-flex items-center rounded-full bg-[#F0FDF4] px-3 py-1 text-xs font-medium text-success">售后无忧</span>
-            <button id="product-detail-favorite-btn" type="button" aria-pressed="false" class="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand">♡ 收藏</button>
+            <span id="product-detail-shop-tag" class="inline-flex items-center rounded-full bg-surface px-3 py-1 text-xs font-semibold text-ink">店铺 #— 官方店</span>
+            <span class="inline-flex items-center rounded-full bg-[#EAF7F2] px-3 py-1 text-xs font-medium text-success">售后无忧</span>
+            <button id="product-detail-favorite-btn" type="button" aria-pressed="false" class="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink token-transition hover:border-ink/40">♡ 收藏</button>
           </div>
-          <h1 id="product-detail-title" class="text-xl font-bold leading-snug text-ink sm:text-2xl">—</h1>
-          <div id="product-detail-price" class="text-2xl font-bold text-deal sm:text-3xl"></div>
-          <button id="product-detail-coupon-btn" type="button" class="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-[#FECACA] bg-dealSoft px-4 py-3 text-left text-xs text-deal token-transition hover:border-deal sm:text-sm">
-            <span class="rounded-full bg-deal px-2.5 py-0.5 text-[11px] font-bold text-white">满减优惠</span>
-            <span class="min-w-0 flex-1">可前往领券中心领满减/折扣券，结算自动试算最优价</span>
-            <span aria-hidden="true">›</span>
+          <h1 id="product-detail-title" class="text-[22px] font-bold leading-snug tracking-tight text-ink sm:text-[28px]">—</h1>
+          <div id="product-detail-price" class="text-[28px] font-bold tracking-tight text-ink sm:text-[34px]"></div>
+          <button id="product-detail-coupon-btn" type="button" class="flex w-full flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface px-4 py-3 text-left text-xs text-ink token-transition hover:border-ink/30 sm:text-sm">
+            <span class="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-semibold text-mint">优惠券</span>
+            <span class="min-w-0 flex-1 text-muted">前往领券中心查看可用券，下单时自动试算最优减免</span>
+            <span class="text-muted" aria-hidden="true">›</span>
           </button>
           <div class="flex flex-wrap items-center gap-2 text-xs">
-            <span id="product-detail-stock" class="rounded-full bg-surface px-2.5 py-1 font-semibold text-muted">库存加载中</span>
-            <button id="product-detail-rating-summary" type="button" class="inline-flex min-h-[32px] max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 rounded-full border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 text-xs font-medium text-[#92400E] token-transition hover:border-[#F59E0B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FCD34D]">评价加载中…</button>
-            <span class="rounded-full bg-surface px-2.5 py-1 text-muted">支持 7 天无理由退货</span>
-            <span class="rounded-full bg-surface px-2.5 py-1 text-muted">商家直发</span>
+            <span id="product-detail-stock" class="rounded-full bg-surface px-3 py-1 font-medium text-muted">库存加载中</span>
+            <button id="product-detail-rating-summary" type="button" class="inline-flex min-h-[32px] max-w-full flex-wrap items-center gap-x-1 gap-y-0.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink token-transition hover:border-ink/40">评价加载中…</button>
+            <span class="rounded-full bg-surface px-3 py-1 text-muted">7 天无理由退货</span>
+            <span class="rounded-full bg-surface px-3 py-1 text-muted">商家直发</span>
           </div>
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap items-center gap-3 pt-1">
             <span class="text-xs font-medium text-muted">购买数量</span>
             <div class="flex items-center gap-2">
-              <button id="product-detail-qty-minus" type="button" class="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-base text-ink token-transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40" aria-label="减少购买数量">−</button>
+              <button id="product-detail-qty-minus" type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-base text-ink token-transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-40" aria-label="减少购买数量">−</button>
               <span id="product-detail-qty" class="min-w-8 text-center text-sm font-semibold text-ink">1</span>
-              <button id="product-detail-qty-plus" type="button" class="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-base text-ink token-transition hover:border-brand disabled:cursor-not-allowed disabled:opacity-40" aria-label="增加购买数量">＋</button>
+              <button id="product-detail-qty-plus" type="button" class="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-base text-ink token-transition hover:border-ink/40 disabled:cursor-not-allowed disabled:opacity-40" aria-label="增加购买数量">＋</button>
             </div>
-            <span id="product-detail-qty-hint" class="text-[11px] text-muted"></span>
+            <span id="product-detail-qty-hint" class="text-xs text-muted"></span>
           </div>
-          <div class="hidden md:flex flex-wrap gap-3">
-            <button id="product-detail-add-btn" type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-brand px-5 py-2.5 text-sm font-semibold text-brand token-transition hover:bg-[#EEF2FF] disabled:cursor-not-allowed disabled:opacity-50">加入购物车</button>
-            <button id="product-detail-buy-btn" type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white token-transition hover:bg-brandHover disabled:cursor-not-allowed disabled:opacity-50">立即购买</button>
-            <button id="product-detail-chat-btn" type="button" class="inline-flex min-h-[44px] items-center justify-center rounded-full border border-line px-4 py-2.5 text-sm font-medium text-ink token-transition hover:border-brand hover:text-brand">💬 联系客服咨询</button>
+          <div class="hidden md:flex flex-wrap gap-3 pt-2">
+            <button id="product-detail-add-btn" type="button" class="inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full border border-brand bg-white px-5 py-2.5 text-sm font-semibold text-brand token-transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">加入购物车</button>
+            <button id="product-detail-buy-btn" type="button" class="inline-flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white token-transition hover:bg-brandHover disabled:cursor-not-allowed disabled:opacity-50">立即购买</button>
+            <button id="product-detail-chat-btn" type="button" class="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink token-transition hover:border-ink/40">联系客服</button>
           </div>
         </div>
       </div>
@@ -568,7 +792,7 @@
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div class="text-xs font-medium text-muted">订单实付金额</div>
-                <div id="cashier-payable-amount" class="mt-1 text-3xl font-bold text-deal sm:text-4xl">¥0.00</div>
+                <div id="cashier-payable-amount" class="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">¥0.00</div>
               </div>
               <div id="cashier-order-brief" class="text-right text-xs leading-relaxed text-muted"></div>
             </div>
@@ -613,10 +837,10 @@
         </div>
 
         <aside class="order-first space-y-4 lg:order-none lg:sticky lg:top-24 lg:self-start">
-          <div id="cashier-countdown-card" class="rounded-2xl border border-[#C7D2FE] bg-[#F5F8FF] p-5 soft-shadow">
+          <div id="cashier-countdown-card" class="rounded-2xl border border-line bg-surface p-5">
             <div class="flex items-center justify-between gap-2">
               <div class="text-sm font-semibold text-ink">支付剩余时间</div>
-              <span class="rounded-full bg-white px-2.5 py-1 text-[10px] font-semibold text-brand">服务端校准</span>
+              <span class="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-ink">服务端校准</span>
             </div>
             <div id="cashier-countdown" class="mt-3 font-mono text-4xl font-bold tracking-wider text-ink">--:--</div>
             <div id="cashier-countdown-hint" class="mt-2 text-xs leading-relaxed text-muted">请在倒计时结束前完成模拟支付。</div>
@@ -887,60 +1111,60 @@
   </main>
 
   <nav id="mobile-bottom-nav" class="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur md:hidden" style="padding-bottom: env(safe-area-inset-bottom);" aria-label="移动端主导航">
-    <div id="mobile-bottom-nav-items" class="mx-auto flex max-w-7xl items-stretch px-1">
-      <button id="mobile-nav-shop" type="button" class="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1 text-[11px] font-medium text-brand token-transition">
-        <span class="text-lg leading-none" aria-hidden="true">🛍️</span>
+    <div id="mobile-bottom-nav-items" class="mx-auto flex max-w-[1240px] items-stretch px-1">
+      <button id="mobile-nav-shop" type="button" class="flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-semibold text-ink token-transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5" /><path d="M5 9.5V20h14V9.5" /></svg>
         <span>商城</span>
       </button>
-      <button id="mobile-nav-coupon" type="button" class="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1 text-[11px] font-medium text-muted token-transition">
-        <span class="text-lg leading-none" aria-hidden="true">🎟️</span>
+      <button id="mobile-nav-coupon" type="button" class="flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium text-muted token-transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" /><path d="M9 6v12" stroke-dasharray="2 2" /></svg>
         <span>领券</span>
       </button>
-      <button id="mobile-nav-chat" type="button" class="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1 text-[11px] font-medium text-muted token-transition">
+      <button id="mobile-nav-chat" type="button" class="flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium text-muted token-transition">
         <span class="relative inline-flex items-center justify-center">
-          <span class="text-lg leading-none" aria-hidden="true">💬</span>
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6Z" /></svg>
           <span id="mobile-chat-unread" class="hidden absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-deal px-1 text-[10px] font-bold text-white">0</span>
         </span>
         <span>客服</span>
       </button>
-      <button id="mobile-nav-cart" type="button" class="flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1 text-[11px] font-medium text-muted token-transition">
+      <button id="mobile-nav-cart" type="button" class="flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium text-muted token-transition">
         <span class="relative inline-flex items-center justify-center">
-          <span class="text-lg leading-none" aria-hidden="true">🛒</span>
-          <span id="mobile-cart-count" class="hidden absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-deal px-1 text-[10px] font-bold text-white">0</span>
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z" /><path d="M9 10V6a3 3 0 0 1 6 0v4" /></svg>
+          <span id="mobile-cart-count" class="hidden absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">0</span>
         </span>
         <span>购物车</span>
       </button>
-      <button id="mobile-nav-profile" type="button" class="flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1 text-[11px] font-medium text-muted token-transition">
-        <span class="text-lg leading-none" aria-hidden="true">👤</span>
+      <button id="mobile-nav-profile" type="button" class="flex min-h-[54px] min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-1 text-[11px] font-medium text-muted token-transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" /></svg>
         <span>我的</span>
       </button>
-      <button id="mobile-nav-merchant" type="button" class="hidden flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1 text-[11px] font-medium text-muted token-transition">
-        <span class="text-lg leading-none" aria-hidden="true">🏪</span>
+      <button id="mobile-nav-merchant" type="button" class="hidden flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium text-muted token-transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5" /><path d="M4 9v11h16V9" /></svg>
         <span>工作台</span>
       </button>
-      <button id="mobile-nav-ops" type="button" class="hidden flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1 text-[11px] font-medium text-muted token-transition">
-        <span class="text-lg leading-none" aria-hidden="true">🔍</span>
+      <button id="mobile-nav-ops" type="button" class="hidden flex min-h-[54px] flex-1 flex-col items-center justify-center gap-1 px-2 py-1 text-[11px] font-medium text-muted token-transition">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4.2-4.2" /></svg>
         <span>Outbox</span>
       </button>
     </div>
   </nav>
 
   <div id="mobile-detail-bar" class="hidden fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur md:hidden" style="padding-bottom: env(safe-area-inset-bottom);">
-    <div class="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2">
+    <div class="mx-auto flex max-w-[1240px] items-center gap-2 px-3 py-2">
       <div class="flex shrink-0 items-center gap-1">
-        <button id="mobile-detail-chat-btn" type="button" class="relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[11px] font-medium text-ink token-transition hover:bg-surface" aria-label="联系客服">
-          <span aria-hidden="true">💬</span>
+        <button id="mobile-detail-chat-btn" type="button" class="relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 text-[11px] font-medium text-ink token-transition hover:bg-surface" aria-label="联系客服">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H6l-3 2 1-4a8 8 0 1 1 17-6Z" /></svg>
           <span>客服</span>
-          <span id="mobile-detail-chat-unread" class="hidden absolute -right-1 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-deal px-1 text-[10px] font-bold text-white">0</span>
+          <span id="mobile-detail-chat-unread" class="hidden absolute -right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-deal px-1 text-[10px] font-bold text-white">0</span>
         </button>
-        <button id="mobile-detail-cart-btn" type="button" class="relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 text-[11px] font-medium text-ink token-transition hover:bg-surface" aria-label="打开购物车">
-          <span aria-hidden="true">🛒</span>
+        <button id="mobile-detail-cart-btn" type="button" class="relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 text-[11px] font-medium text-ink token-transition hover:bg-surface" aria-label="打开购物车">
+          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z" /><path d="M9 10V6a3 3 0 0 1 6 0v4" /></svg>
           <span>购物车</span>
-          <span id="mobile-detail-cart-count" class="hidden absolute -right-1 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-deal px-1 text-[10px] font-bold text-white">0</span>
+          <span id="mobile-detail-cart-count" class="hidden absolute -right-0.5 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white">0</span>
         </button>
       </div>
       <div class="ml-auto flex min-w-0 flex-1 items-center gap-2">
-        <button id="mobile-detail-add-btn" type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-full border border-brand px-2.5 text-xs font-semibold text-brand token-transition hover:bg-[#EEF2FF] disabled:cursor-not-allowed disabled:opacity-50">加入购物车</button>
+        <button id="mobile-detail-add-btn" type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-full border border-brand bg-white px-2.5 text-xs font-semibold text-brand token-transition hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">加入购物车</button>
         <button id="mobile-detail-buy-btn" type="button" class="inline-flex min-h-[44px] flex-1 items-center justify-center whitespace-nowrap rounded-full bg-brand px-2.5 text-xs font-semibold text-white token-transition hover:bg-brandHover disabled:cursor-not-allowed disabled:opacity-50">立即购买</button>
       </div>
     </div>
@@ -1061,8 +1285,9 @@
       <p class="mt-1.5 text-[11px] leading-4 text-muted">仅查询真实商品、订单与优惠券；不会代下单或修改任何数据。</p>
     </form>
   </aside>
-  <button id="ai-fab-btn" type="button" class="token-transition inline-flex min-h-[46px] items-center gap-1.5 rounded-full border border-white/20 bg-gradient-to-r from-brand to-[#2454D8] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_26px_rgba(54,101,243,0.36)] hover:from-brandHover hover:to-[#1D46BE] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2" aria-label="打开 AI 智能导购与售后助手" aria-controls="ai-drawer" aria-expanded="false">
-    <span aria-hidden="true">✨</span><span>AI 导购</span>
+  <button id="ai-fab-btn" type="button" class="token-transition inline-flex h-11 items-center gap-1.5 rounded-full border border-white/15 bg-brand px-3.5 text-xs font-semibold text-white shadow-sheet hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 sm:h-11 sm:px-4 sm:text-sm" aria-label="打开 AI 智能导购与售后助手" aria-controls="ai-drawer" aria-expanded="false">
+    <svg class="h-4 w-4 text-mint" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5l1.8 4.7 4.7 1.8-4.7 1.8L10 15.5l-1.8-4.7L3.5 9l4.7-1.8L10 2.5Z" /></svg>
+    <span>AI 导购</span>
   </button>
 
   <div id="mobile-search-overlay" class="fixed inset-0 z-50 hidden flex-col bg-white h-[100dvh]" role="dialog" aria-modal="true" aria-label="搜索商品">
@@ -1118,17 +1343,17 @@
         </label>
         <button id="login-submit-btn" type="submit" class="w-full rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white token-transition hover:bg-brandHover">登录</button>
       </form>
-      <section id="auth-demo-quickfill" class="mt-4 rounded-xl border border-line bg-surface p-3" aria-labelledby="auth-demo-quickfill-title">
-        <h3 id="auth-demo-quickfill-title" class="text-xs font-semibold text-ink">演示账号快捷填入（不含管理员）</h3>
-        <p class="mt-1 text-[11px] leading-5 text-muted">点选后自动填入账号密码，点击上方“登录”即可体验</p>
+      <details id="auth-demo-quickfill" class="mt-4 rounded-xl border border-line bg-surface p-3" aria-labelledby="auth-demo-quickfill-title">
+        <summary id="auth-demo-quickfill-title" class="cursor-pointer text-xs font-semibold text-ink">演示账号快捷填入（不含管理员）</summary>
+        <p class="mt-1.5 text-[11px] leading-5 text-muted">点选后自动填入账号密码，点击上方“登录”即可体验</p>
         <div class="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="演示账号快捷填入">
-          <button type="button" data-demo-quickfill data-demo-username="buyer_demo" data-demo-label="买家演示" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-brand hover:bg-[#EEF2FF] hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7D2FE]">买家演示</button>
-          <button type="button" data-demo-quickfill data-demo-username="merchant_demo" data-demo-label="旗舰店 #10001" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-brand hover:bg-[#EEF2FF] hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7D2FE]">旗舰店 #10001</button>
-          <button type="button" data-demo-quickfill data-demo-username="merchant_display" data-demo-label="显示店 #10002" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-brand hover:bg-[#EEF2FF] hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7D2FE]">显示店 #10002</button>
-          <button type="button" data-demo-quickfill data-demo-username="merchant_audio" data-demo-label="音频店 #10003" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-brand hover:bg-[#EEF2FF] hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7D2FE]">音频店 #10003</button>
-          <button type="button" data-demo-quickfill data-demo-username="merchant_power" data-demo-label="快充店 #10004" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-brand hover:bg-[#EEF2FF] hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C7D2FE]">快充店 #10004</button>
+          <button type="button" data-demo-quickfill data-demo-username="buyer_demo" data-demo-label="买家演示" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-accent hover:text-accent">买家演示</button>
+          <button type="button" data-demo-quickfill data-demo-username="merchant_demo" data-demo-label="旗舰店 #10001" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-accent hover:text-accent">旗舰店 #10001</button>
+          <button type="button" data-demo-quickfill data-demo-username="merchant_display" data-demo-label="显示店 #10002" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-accent hover:text-accent">显示店 #10002</button>
+          <button type="button" data-demo-quickfill data-demo-username="merchant_audio" data-demo-label="音频店 #10003" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-accent hover:text-accent">音频店 #10003</button>
+          <button type="button" data-demo-quickfill data-demo-username="merchant_power" data-demo-label="快充店 #10004" class="inline-flex min-h-[34px] max-w-full items-center justify-center whitespace-nowrap rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink token-transition hover:border-accent hover:text-accent">快充店 #10004</button>
         </div>
-      </section>
+      </details>
       <form id="register-form" class="mt-4 hidden space-y-3">
         <label class="block text-xs font-medium text-muted">用户名
           <input id="register-username" required minlength="3" maxlength="64" autocomplete="username" class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-base sm:text-sm text-ink outline-none focus:border-brand" />
@@ -1699,7 +1924,7 @@
       }
 
       function requiresGuestChoice() {
-        return !state.token && !state.guest;
+        return false;
       }
 
       function renderAuthState() {
@@ -1720,13 +1945,13 @@
           renderAvatarInto(byId("auth-status-avatar"), user);
           status.title = roleText + " · " + displayName;
           status.setAttribute("aria-label", "进入个人中心：" + displayName);
-          status.className = "inline-flex max-w-[168px] items-center gap-2 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-xs font-medium text-brand token-transition hover:bg-[#E0E7FF]";
+          status.className = "inline-flex max-w-[156px] items-center gap-2 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-ink token-transition hover:bg-line/70";
         } else {
           byId("auth-status-name").textContent = "";
           clearNode(byId("auth-status-avatar"));
           status.title = "";
           status.removeAttribute("aria-label");
-          status.className = "hidden max-w-[168px] items-center gap-2 rounded-full bg-[#EEF2FF] px-2.5 py-1 text-xs font-medium text-brand token-transition hover:bg-[#E0E7FF]";
+          status.className = "hidden max-w-[156px] items-center gap-2 rounded-full bg-surface px-2.5 py-1 text-xs font-medium text-ink token-transition hover:bg-line/70";
         }
         const merchant = isMerchant();
         byId("merchant-locked").classList.toggle("hidden", merchant);
@@ -1783,7 +2008,7 @@
       function syncAuthModalState() {
         const closeButton = byId("auth-close-btn");
         if (closeButton) {
-          closeButton.style.display = requiresGuestChoice() ? "none" : "";
+          closeButton.style.display = "";
         }
         const guestButton = byId("guest-browse-btn");
         if (guestButton) {
@@ -1800,10 +2025,6 @@
       }
 
       function closeAuthModal(force) {
-        if (!force && requiresGuestChoice()) {
-          showToast("请先登录 / 注册，或选择「游客模式浏览」", "info");
-          return;
-        }
         const modal = byId("auth-modal");
         modal.classList.add("hidden");
         modal.style.display = "";
@@ -1818,7 +2039,6 @@
         if (state.view !== "product-detail" && state.view !== "profile") {
           switchView("buyer");
         }
-        showToast("已进入游客模式，可浏览与搜索商品", "info");
       }
 
       function switchAuthTab(tab) {
@@ -2363,6 +2583,124 @@
         }
       }
 
+      function updateHeroVisibility() {
+        const hero = byId("buyer-hero");
+        if (!hero) {
+          return;
+        }
+        const hideHero = Boolean(state.searchKeyword || catalogHasActiveFilters() || Number(state.catalogPage || 1) > 1);
+        hero.classList.toggle("hidden", hideHero);
+        const browseLabel = byId("hero-browse-label");
+        if (browseLabel) {
+          const hasPeripherals = (state.catalogCategories || []).some(function (facet) {
+            return facet.code === "PERIPHERALS" && Number(facet.count || 0) > 0;
+          });
+          browseLabel.textContent = (state.catalogCategories || []).length && !hasPeripherals ? "浏览全部" : "浏览键鼠";
+        }
+      }
+
+      let catalogFilterDraftStock = false;
+      let catalogFilterTrigger = null;
+
+      function openCatalogFilter(trigger) {
+        catalogFilterTrigger = trigger || document.activeElement;
+        const backdrop = byId("catalog-filter-backdrop");
+        if (!backdrop) {
+          return;
+        }
+        byId("catalog-min-price").value = state.catalogMinPrice || "";
+        byId("catalog-max-price").value = state.catalogMaxPrice || "";
+        byId("catalog-shop-filter").value = state.catalogShopNumber || "";
+        catalogFilterDraftStock = Boolean(state.catalogInStockOnly);
+        renderCatalogStockToggle(catalogFilterDraftStock);
+        backdrop.classList.remove("hidden");
+        backdrop.classList.add("flex");
+        const openBtn = byId("catalog-filter-open-btn");
+        if (openBtn) {
+          openBtn.setAttribute("aria-expanded", "true");
+        }
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeCatalogFilter(restoreFocus) {
+        const backdrop = byId("catalog-filter-backdrop");
+        if (!backdrop || backdrop.classList.contains("hidden")) {
+          return;
+        }
+        backdrop.classList.add("hidden");
+        backdrop.classList.remove("flex");
+        const openBtn = byId("catalog-filter-open-btn");
+        if (openBtn) {
+          openBtn.setAttribute("aria-expanded", "false");
+        }
+        document.body.style.overflow = "";
+        renderCatalogStockToggle();
+        if (restoreFocus && catalogFilterTrigger && typeof catalogFilterTrigger.focus === "function") {
+          catalogFilterTrigger.focus();
+        }
+      }
+
+      function renderCatalogActiveChips() {
+        const bar = byId("catalog-active-bar");
+        const chipsWrap = byId("catalog-active-chips");
+        const filterDot = byId("catalog-filter-dot");
+        if (!bar || !chipsWrap) {
+          return;
+        }
+        clearNode(chipsWrap);
+        const chips = [];
+        if (state.searchKeyword) {
+          chips.push({ label: "搜索：" + state.searchKeyword, clear: function () { applySearchKeyword(""); } });
+        }
+        if (state.catalogMinPrice !== "" || state.catalogMaxPrice !== "") {
+          const label = "价格：¥" + (state.catalogMinPrice !== "" ? state.catalogMinPrice : "0") + " – " + (state.catalogMaxPrice !== "" ? "¥" + state.catalogMaxPrice : "不限");
+          chips.push({
+            label: label,
+            clear: function () {
+              state.catalogMinPrice = "";
+              state.catalogMaxPrice = "";
+              byId("catalog-min-price").value = "";
+              byId("catalog-max-price").value = "";
+              loadProducts({ page: 1 });
+            },
+          });
+        }
+        if (state.catalogShopNumber) {
+          chips.push({
+            label: "店铺 #" + state.catalogShopNumber,
+            clear: function () {
+              state.catalogShopNumber = "";
+              byId("catalog-shop-filter").value = "";
+              loadProducts({ page: 1 });
+            },
+          });
+        }
+        if (state.catalogInStockOnly) {
+          chips.push({
+            label: "仅看有货",
+            clear: function () {
+              state.catalogInStockOnly = false;
+              renderCatalogStockToggle();
+              loadProducts({ page: 1 });
+            },
+          });
+        }
+        const hasDrawerFilter = Boolean(state.catalogMinPrice !== "" || state.catalogMaxPrice !== "" || state.catalogShopNumber || state.catalogInStockOnly);
+        if (filterDot) {
+          filterDot.classList.toggle("hidden", !hasDrawerFilter);
+        }
+        chips.forEach(function (item) {
+          const btn = createEl("button", "inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-xs font-medium text-ink token-transition hover:bg-line/80", "");
+          btn.type = "button";
+          btn.appendChild(createEl("span", "", item.label));
+          btn.appendChild(createEl("span", "text-muted", "×"));
+          btn.addEventListener("click", item.clear);
+          chipsWrap.appendChild(btn);
+        });
+        bar.classList.toggle("hidden", chips.length === 0);
+        bar.classList.toggle("flex", chips.length > 0);
+      }
+
       function renderCatalogCategories() {
         const counts = {};
         let allCount = 0;
@@ -2375,31 +2713,38 @@
           const code = button.dataset.catalogCategory || "";
           const active = code === (state.catalogCategory || "");
           button.setAttribute("aria-pressed", active ? "true" : "false");
-          button.className = "catalog-category-btn inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-2 text-xs token-transition sm:text-sm " + (active ? "border-brand bg-brand font-semibold text-white" : "border-line bg-white font-medium text-ink hover:border-brand hover:text-brand");
+          button.className = "catalog-category-btn shrink-0 border-b-2 pb-2.5 pt-1 text-sm token-transition " + (active ? "border-ink font-bold text-ink" : "border-transparent font-medium text-muted hover:text-ink");
           const badge = button.querySelector("[data-catalog-category-count]");
           if (badge) {
             badge.textContent = String(code ? (counts[code] || 0) : allCount);
-            badge.className = "rounded-full px-2 py-0.5 text-[10px] font-bold " + (active ? "bg-white/20 text-white" : "bg-surface text-muted");
+            badge.className = "ml-1 text-xs font-normal " + (active ? "text-ink/70" : "text-muted");
+          }
+          if (active && typeof button.scrollIntoView === "function" && window.innerWidth < 768) {
+            button.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" });
           }
         });
+        updateHeroVisibility();
       }
 
       function renderCatalogSortState() {
+        const select = byId("catalog-sort-select");
+        if (select && select.value !== state.catalogSort) {
+          select.value = state.catalogSort;
+        }
         document.querySelectorAll("[data-catalog-sort]").forEach(function (button) {
           const active = (button.dataset.catalogSort || "") === state.catalogSort;
           button.setAttribute("aria-pressed", active ? "true" : "false");
-          button.className = "catalog-sort-btn shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium token-transition " + (active ? "border-brand bg-brand text-white" : "border-line bg-white text-ink hover:border-brand hover:text-brand");
         });
       }
 
-      function renderCatalogStockToggle() {
+      function renderCatalogStockToggle(overrideValue) {
         const button = byId("catalog-in-stock-toggle");
         const track = byId("catalog-in-stock-track");
         const thumb = byId("catalog-in-stock-thumb");
         if (!button || !track || !thumb) {
           return;
         }
-        const active = Boolean(state.catalogInStockOnly);
+        const active = overrideValue !== undefined ? Boolean(overrideValue) : Boolean(state.catalogInStockOnly);
         button.setAttribute("aria-checked", active ? "true" : "false");
         track.className = "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full token-transition " + (active ? "bg-brand" : "bg-line");
         thumb.className = "inline-block h-4 w-4 rounded-full bg-white shadow token-transition " + (active ? "translate-x-4" : "translate-x-0.5");
@@ -2550,6 +2895,9 @@
         state.catalogRequestSeq += 1;
         const requestSeq = state.catalogRequestSeq;
         state.catalogLoading = true;
+        if (!state.products || state.products.length === 0) {
+          renderCatalogSkeletons();
+        }
         renderCatalogPagination();
         return api("/api/v1/catalog/products" + buildCatalogQuery(targetPage), { auth: false })
           .then(function (payload) {
@@ -2634,19 +2982,20 @@
       function applyCatalogPriceFilter() {
         const minPrice = readCatalogPriceInput("catalog-min-price", "最低价");
         if (!minPrice.valid) {
-          return;
+          return false;
         }
         const maxPrice = readCatalogPriceInput("catalog-max-price", "最高价");
         if (!maxPrice.valid) {
-          return;
+          return false;
         }
         if (minPrice.value !== "" && maxPrice.value !== "" && Number(minPrice.value) > Number(maxPrice.value)) {
           showToast("最低价不能高于最高价", "warning");
-          return;
+          return false;
         }
         state.catalogMinPrice = minPrice.value;
         state.catalogMaxPrice = maxPrice.value;
         loadProducts({ page: 1 });
+        return true;
       }
 
       function resetCatalogFilters() {
@@ -3924,20 +4273,55 @@
         return Promise.allSettled(tasks);
       }
 
+      function renderCatalogSkeletons() {
+        const grid = byId("product-grid");
+        if (!grid) {
+          return;
+        }
+        clearNode(grid);
+        for (let i = 0; i < 8; i += 1) {
+          const skel = createEl("div", "skeleton-pulse flex flex-col");
+          skel.appendChild(createEl("div", "aspect-[4/3] w-full rounded-[14px] bg-surface sm:rounded-[18px]"));
+          skel.appendChild(createEl("div", "mt-3 h-3 w-24 rounded bg-surface"));
+          skel.appendChild(createEl("div", "mt-2 h-4 w-4/5 rounded bg-surface"));
+          const foot = createEl("div", "mt-3 flex items-center justify-between");
+          foot.appendChild(createEl("div", "h-5 w-16 rounded bg-surface"));
+          foot.appendChild(createEl("div", "h-9 w-9 rounded-full bg-surface"));
+          skel.appendChild(foot);
+          grid.appendChild(skel);
+        }
+      }
+
       function renderProducts() {
         const grid = byId("product-grid");
         clearNode(grid);
         const products = state.products || [];
         const keyword = state.searchKeyword;
         const total = Math.max(0, Number(state.catalogTotal || 0));
-        byId("product-count").textContent = total > 0 ? "共 " + total + " 件商品 · 已展示 " + products.length + " 件" : "共 0 件商品";
+        byId("product-count").textContent = total + " 件商品";
+        updateHeroVisibility();
+        renderCatalogActiveChips();
+
         const empty = byId("product-empty");
+        const emptyText = byId("product-empty-text");
+        const emptyReset = byId("product-empty-reset");
+        const emptyRetry = byId("product-empty-retry");
         empty.classList.toggle("hidden", products.length > 0);
-        empty.textContent = keyword && products.length === 0
-          ? "未找到与「" + keyword + "」相关的商品，换个关键词试试。"
-          : catalogHasActiveFilters() && products.length === 0
-            ? "没有符合当前筛选条件的商品，试试调整或重置筛选。"
-            : "暂无商品，请确认已执行演示种子脚本。";
+        const hasFilters = Boolean(keyword || catalogHasActiveFilters());
+        if (emptyText) {
+          emptyText.textContent = keyword && products.length === 0
+            ? "未找到与「" + keyword + "」相关的商品，换个关键词试试。"
+            : catalogHasActiveFilters() && products.length === 0
+              ? "没有符合当前筛选条件的商品，试试调整或清除筛选。"
+              : "暂无商品，请稍后重试。";
+        }
+        if (emptyReset) {
+          emptyReset.classList.toggle("hidden", !hasFilters);
+        }
+        if (emptyRetry) {
+          emptyRetry.classList.toggle("hidden", hasFilters);
+        }
+
         const hintParts = [];
         if (keyword) {
           hintParts.push("关键词：" + keyword);
@@ -3956,56 +4340,73 @@
         }
         byId("product-filter-hint").textContent = hintParts.join(" · ");
         byId("search-clear-btn").classList.toggle("hidden", !keyword);
-        products.forEach(function (product) {
-          const card = createEl("article", "group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white soft-shadow token-transition hover:-translate-y-0.5");
-          const cover = createEl("div", "relative flex h-32 cursor-pointer items-center justify-center bg-surface sm:h-44");
-          cover.addEventListener("click", function () { openProductDetail(product); });
+
+        products.forEach(function (product, idx) {
+          const card = createEl("article", "group flex min-w-0 flex-col");
+          const coverBtn = createEl("button", "product-photo-btn relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-surface text-left sm:rounded-[18px]");
+          coverBtn.type = "button";
+          coverBtn.setAttribute("aria-label", product.title);
+          coverBtn.addEventListener("click", function () { openProductDetail(product); });
           if (product.image_url) {
-            const img = createEl("img", "h-full w-full object-contain p-3");
+            const img = createEl("img", "h-full w-full object-contain p-3 sm:p-4");
             img.src = product.image_url;
             img.alt = product.title;
-            img.setAttribute("loading", "lazy");
+            img.setAttribute("loading", idx < 4 ? "eager" : "lazy");
             img.onerror = function () {
               img.remove();
-              cover.insertBefore(productIcon(product.title), cover.firstChild);
+              coverBtn.appendChild(productIcon(product.title));
             };
-            cover.appendChild(img);
+            coverBtn.appendChild(img);
           } else {
-            cover.appendChild(productIcon(product.title));
+            coverBtn.appendChild(productIcon(product.title));
           }
-          cover.appendChild(createEl("span", "absolute left-3 top-3 rounded-full bg-deal px-2.5 py-1 text-[11px] font-bold text-white", "券后更省"));
-          card.appendChild(cover);
-          const body = createEl("div", "flex min-w-0 flex-1 flex-col p-2.5 sm:p-4");
-          const title = createEl("h3", "line-clamp-2 min-h-[34px] cursor-pointer text-xs font-medium leading-[1.43] text-ink sm:min-h-[43px] sm:text-[15px]", product.title);
-          title.addEventListener("click", function () { openProductDetail(product); });
-          body.appendChild(title);
-          const metaRow = createEl("div", "mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1");
-          metaRow.appendChild(createEl("span", "max-w-full truncate rounded-full bg-[#EEF2FF] px-2 py-0.5 text-[10px] font-semibold text-brand", productCategoryLabel(product.category)));
-          metaRow.appendChild(createEl("span", "text-[11px] text-muted", "已售 " + Math.max(0, Number(product.sales_count || 0)) + " 件"));
-          body.appendChild(metaRow);
-          const priceRow = createEl("div", "mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5");
-          priceRow.appendChild(createEl("span", "text-base font-bold text-ink sm:text-xl", money(product.price)));
-          priceRow.appendChild(createEl("span", "text-xs text-muted", "券后试算更省"));
-          body.appendChild(priceRow);
-          body.appendChild(createEl("p", "mt-1 text-xs text-muted", "剩余库存 " + product.stock + " 件"));
-          const favoriteActive = Boolean(state.favoriteIds[String(product.id)]);
-          const favoriteButton = createEl("button", "mt-2 inline-flex min-h-[34px] w-full items-center justify-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold token-transition " + (favoriteActive ? "border-deal bg-dealSoft text-deal" : "border-line bg-white text-ink hover:border-brand hover:text-brand"), favoriteActive ? "♥ 已收藏" : "♡ 收藏");
-          favoriteButton.type = "button";
-          favoriteButton.setAttribute("aria-pressed", favoriteActive ? "true" : "false");
-          favoriteButton.addEventListener("click", function (event) {
-            event.stopPropagation();
-            toggleFavorite(product);
-          });
-          body.appendChild(favoriteButton);
-          const button = createEl("button", "mt-2 inline-flex min-h-[36px] w-full items-center justify-center rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white token-transition hover:bg-brandHover disabled:cursor-not-allowed disabled:bg-line disabled:text-muted sm:text-sm", product.stock > 0 ? "加入购物车" : "已售罄");
-          button.type = "button";
-          button.disabled = product.stock <= 0;
-          button.addEventListener("click", function (event) {
-            event.stopPropagation();
-            addToCart(product);
-          });
-          body.appendChild(button);
-          card.appendChild(body);
+          card.appendChild(coverBtn);
+
+          const meta = createEl("div", "mt-2.5 flex items-center gap-1.5 text-[12px] leading-4 text-muted sm:mt-3 sm:text-[13px]");
+          meta.appendChild(createEl("span", "truncate", productCategoryLabel(product.category)));
+          meta.appendChild(createEl("span", "text-line", "·"));
+          meta.appendChild(createEl("span", "shrink-0", "已售 " + Math.max(0, Number(product.sales_count || 0))));
+          card.appendChild(meta);
+
+          const titleHeading = createEl("h3", "mt-1 min-h-[40px] sm:min-h-[46px]");
+          const titleBtn = createEl("button", "line-clamp-2 w-full text-left text-[14px] font-semibold leading-[1.4] text-ink token-transition hover:text-accent sm:text-[16px]", product.title);
+          titleBtn.type = "button";
+          titleBtn.addEventListener("click", function () { openProductDetail(product); });
+          titleHeading.appendChild(titleBtn);
+          card.appendChild(titleHeading);
+
+          const buyRow = createEl("div", "mt-1.5 flex items-center justify-between gap-2 sm:mt-2");
+          buyRow.appendChild(createEl("div", "text-[18px] font-bold tracking-tight text-ink sm:text-[21px]", money(product.price)));
+          if (product.stock > 0) {
+            const addBtn = createEl("button", "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink token-transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent");
+            addBtn.type = "button";
+            addBtn.setAttribute("aria-label", "加入购物车：" + product.title);
+            const circle = createEl("span", "flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink token-transition group-hover:bg-line/70 hover:bg-brand hover:text-white sm:h-10 sm:w-10");
+            const plusSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            plusSvg.setAttribute("viewBox", "0 0 16 16");
+            plusSvg.setAttribute("class", "h-4 w-4");
+            plusSvg.setAttribute("fill", "none");
+            plusSvg.setAttribute("stroke", "currentColor");
+            plusSvg.setAttribute("stroke-width", "1.9");
+            plusSvg.setAttribute("stroke-linecap", "round");
+            plusSvg.setAttribute("aria-hidden", "true");
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M8 3.5v9M3.5 8h9");
+            plusSvg.appendChild(path);
+            circle.appendChild(plusSvg);
+            addBtn.appendChild(circle);
+            addBtn.addEventListener("click", function (event) {
+              event.stopPropagation();
+              addToCart(product);
+            });
+            buyRow.appendChild(addBtn);
+          } else {
+            const soldBtn = createEl("button", "inline-flex min-h-[36px] shrink-0 cursor-not-allowed items-center justify-center rounded-full bg-surface px-3 text-xs font-medium text-muted", "缺货");
+            soldBtn.type = "button";
+            soldBtn.disabled = true;
+            buyRow.appendChild(soldBtn);
+          }
+          card.appendChild(buyRow);
           grid.appendChild(card);
         });
         renderCatalogPagination();
@@ -4657,6 +5058,20 @@
         const header = createEl("div", "flex flex-wrap items-center justify-between gap-2");
         const left = createEl("div", "flex flex-wrap items-center gap-2");
         left.appendChild(createEl("span", "text-sm font-bold text-ink", "订单 #" + order.order_id));
+        const copyBtn = createEl("button", "rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted token-transition hover:border-ink/40 hover:text-ink", "复制");
+        copyBtn.type = "button";
+        copyBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(String(order.order_id)).then(function () {
+              showToast("订单号已复制", "success");
+            }).catch(function () {
+              showToast("复制失败，请手动复制", "info");
+            });
+          } else {
+            showToast("订单号：" + order.order_id, "info");
+          }
+        });
+        left.appendChild(copyBtn);
         left.appendChild(statusBadge(order.status));
         if (order.coupon_degraded) {
           left.appendChild(createEl("span", "rounded-full bg-[#FFFBEB] px-2 py-0.5 text-[10px] font-semibold text-warning", "已降级原价"));
@@ -5338,6 +5753,20 @@
         const header = createEl("div", "flex flex-wrap items-center justify-between gap-2");
         const left = createEl("div", "flex flex-wrap items-center gap-2");
         left.appendChild(createEl("span", "text-sm font-bold text-ink", "订单 #" + order.order_id));
+        const copyBtn = createEl("button", "rounded-full border border-line bg-surface px-2 py-0.5 text-[11px] font-medium text-muted token-transition hover:border-ink/40 hover:text-ink", "复制");
+        copyBtn.type = "button";
+        copyBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(String(order.order_id)).then(function () {
+              showToast("订单号已复制", "success");
+            }).catch(function () {
+              showToast("复制失败，请手动复制", "info");
+            });
+          } else {
+            showToast("订单号：" + order.order_id, "info");
+          }
+        });
+        left.appendChild(copyBtn);
         left.appendChild(statusBadge(order.status));
         header.appendChild(left);
         header.appendChild(createEl("div", "text-base font-bold text-ink", "实付 " + money(order.payable_amount)));
@@ -7023,30 +7452,42 @@
       }
 
       function buildShopGroup(shopNumber, items) {
-        const card = createEl("section", "rounded-2xl border border-line bg-white p-4 soft-shadow");
-        const header = createEl("div", "flex flex-wrap items-center justify-between gap-2");
-        header.appendChild(createEl("div", "text-sm font-bold text-ink", "店铺 #" + shopNumber));
+        const card = createEl("section", "rounded-2xl border border-line bg-white p-4");
+        const header = createEl("div", "flex flex-wrap items-center justify-between gap-2 border-b border-line/70 pb-3");
+        header.appendChild(createEl("div", "text-sm font-bold text-ink", "店铺 #" + shopNumber + " · 独立结算"));
         const subtotal = items.reduce(function (sum, item) { return sum + Number(item.subtotal || 0); }, 0);
         const headerActions = createEl("div", "flex flex-wrap items-center gap-2");
-        headerActions.appendChild(createEl("div", "text-sm font-semibold text-ink", "商品合计 " + money(subtotal)));
-        const shopChatButton = createEl("button", "inline-flex min-h-[36px] items-center rounded-full border border-line px-3 py-1 text-xs font-medium text-ink token-transition hover:border-brand hover:text-brand", "💬 联系客服");
+        headerActions.appendChild(createEl("div", "text-xs font-medium text-muted", "小计 " + money(subtotal)));
+        const shopChatButton = createEl("button", "inline-flex min-h-[32px] items-center rounded-full border border-line px-3 py-1 text-xs font-medium text-ink token-transition hover:border-ink/40", "联系客服");
         shopChatButton.type = "button";
         shopChatButton.addEventListener("click", function () { openShopChat(shopNumber); });
         headerActions.appendChild(shopChatButton);
         header.appendChild(headerActions);
         card.appendChild(header);
-        const itemList = createEl("div", "mt-3 space-y-3");
+        const itemList = createEl("div", "mt-3 divide-y divide-line/60");
         items.forEach(function (item) {
-          const row = createEl("div", "flex items-start gap-3 rounded-xl border border-line p-3");
-          const info = createEl("div", "flex-1");
-          info.appendChild(createEl("div", "text-sm font-medium text-ink", item.title));
-          info.appendChild(createEl("div", "mt-1 text-xs text-muted", money(item.unit_price) + " × " + item.quantity));
+          const row = createEl("div", "flex items-center gap-3 py-3 first:pt-0 last:pb-0");
+          const thumbWrap = createEl("div", "flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface");
+          const matched = (state.products || []).find(function (p) { return String(p.id) === String(item.product_id); });
+          const thumbUrl = item.image_url || (matched && matched.image_url);
+          if (thumbUrl) {
+            const img = createEl("img", "h-full w-full object-contain p-1.5");
+            img.src = thumbUrl;
+            img.alt = item.title;
+            thumbWrap.appendChild(img);
+          } else {
+            thumbWrap.appendChild(createEl("span", "text-xs font-semibold text-muted", "商品"));
+          }
+          row.appendChild(thumbWrap);
+          const info = createEl("div", "min-w-0 flex-1");
+          info.appendChild(createEl("div", "truncate text-sm font-semibold text-ink", item.title));
+          info.appendChild(createEl("div", "mt-0.5 text-xs text-muted", money(item.unit_price) + " / 件"));
           const controls = createEl("div", "mt-2 flex items-center gap-2");
-          const minus = createEl("button", "flex h-7 w-7 items-center justify-center rounded-full bg-surface text-base text-ink token-transition hover:bg-line", "−");
+          const minus = createEl("button", "flex h-7 w-7 items-center justify-center rounded-full bg-surface text-sm font-semibold text-ink token-transition hover:bg-line", "−");
           minus.type = "button";
           minus.addEventListener("click", function () { setCartQuantity(item, Number(item.quantity) - 1); });
-          const qty = createEl("span", "min-w-6 text-center text-sm font-medium text-ink", item.quantity);
-          const plus = createEl("button", "flex h-7 w-7 items-center justify-center rounded-full bg-surface text-base text-ink token-transition hover:bg-line", "＋");
+          const qty = createEl("span", "min-w-6 text-center text-xs font-semibold text-ink", item.quantity);
+          const plus = createEl("button", "flex h-7 w-7 items-center justify-center rounded-full bg-surface text-sm font-semibold text-ink token-transition hover:bg-line", "＋");
           plus.type = "button";
           plus.addEventListener("click", function () { setCartQuantity(item, Number(item.quantity) + 1); });
           controls.appendChild(minus);
@@ -7054,9 +7495,9 @@
           controls.appendChild(plus);
           info.appendChild(controls);
           row.appendChild(info);
-          const right = createEl("div", "flex flex-col items-end gap-2");
+          const right = createEl("div", "flex shrink-0 flex-col items-end gap-1.5");
           right.appendChild(createEl("div", "text-sm font-bold text-ink", money(item.subtotal)));
-          const remove = createEl("button", "text-xs text-muted underline token-transition hover:text-deal", "移除");
+          const remove = createEl("button", "text-xs text-muted token-transition hover:text-deal", "移除");
           remove.type = "button";
           remove.addEventListener("click", function () { setCartQuantity(item, 0); });
           right.appendChild(remove);
@@ -7126,9 +7567,20 @@
             }
           }
           const payable = computePayable(preview, shopNumber);
-          const summary = createEl("div", "mt-3 flex items-center justify-between border-t border-line pt-2 text-xs");
-          summary.appendChild(createEl("span", "text-muted", "原价 " + money(preview.original_amount)));
-          summary.appendChild(createEl("span", "font-bold text-ink", "实付 " + money(payable)));
+          const discountVal = Math.max(0, Number(preview.original_amount || 0) - Number(payable || 0));
+          const summary = createEl("div", "mt-3 space-y-1.5 border-t border-line pt-3 text-xs");
+          const rowOrig = createEl("div", "flex items-center justify-between text-muted");
+          rowOrig.appendChild(createEl("span", "", "商品金额"));
+          rowOrig.appendChild(createEl("span", "", money(preview.original_amount)));
+          summary.appendChild(rowOrig);
+          const rowDisc = createEl("div", "flex items-center justify-between text-muted");
+          rowDisc.appendChild(createEl("span", "", "优惠减免"));
+          rowDisc.appendChild(createEl("span", discountVal > 0 ? "font-semibold text-success" : "", discountVal > 0 ? "-" + money(discountVal) : "¥0.00"));
+          summary.appendChild(rowDisc);
+          const rowPay = createEl("div", "flex items-baseline justify-between pt-1 text-ink");
+          rowPay.appendChild(createEl("span", "font-semibold", "应付实付"));
+          rowPay.appendChild(createEl("span", "text-lg font-bold tracking-tight", money(payable)));
+          summary.appendChild(rowPay);
           previewBox.appendChild(summary);
         }
         card.appendChild(previewBox);
@@ -7744,20 +8196,86 @@
             loadProducts({ page: 1 });
           });
         });
+        byId("brand-home-btn").addEventListener("click", function () {
+          switchView("buyer");
+          resetCatalogFilters();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        byId("header-shop-link").addEventListener("click", function () {
+          switchView("buyer");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        byId("hero-browse-btn").addEventListener("click", function () {
+          const hasPeripherals = (state.catalogCategories || []).some(function (facet) {
+            return facet.code === "PERIPHERALS" && Number(facet.count || 0) > 0;
+          });
+          state.catalogCategory = hasPeripherals ? "PERIPHERALS" : "";
+          renderCatalogCategories();
+          loadProducts({ page: 1, scroll: true });
+        });
+        byId("catalog-sort-select").addEventListener("change", function (event) {
+          state.catalogSort = String(event.target.value || "comprehensive");
+          renderCatalogSortState();
+          loadProducts({ page: 1 });
+        });
+        byId("catalog-filter-open-btn").addEventListener("click", function (event) {
+          openCatalogFilter(event.currentTarget);
+        });
+        byId("catalog-filter-close-btn").addEventListener("click", function () {
+          closeCatalogFilter(true);
+        });
+        byId("catalog-filter-cancel-btn").addEventListener("click", function () {
+          closeCatalogFilter(true);
+        });
+        byId("catalog-filter-backdrop").addEventListener("click", function (event) {
+          if (event.target === byId("catalog-filter-backdrop")) {
+            closeCatalogFilter(true);
+          }
+        });
+        byId("catalog-clear-all-chips").addEventListener("click", function () {
+          state.searchKeyword = "";
+          byId("search-input").value = "";
+          resetCatalogFilters();
+        });
+        byId("product-empty-reset").addEventListener("click", function () {
+          state.searchKeyword = "";
+          byId("search-input").value = "";
+          resetCatalogFilters();
+        });
+        byId("product-empty-retry").addEventListener("click", function () {
+          loadProducts({ page: 1 });
+        });
         byId("catalog-price-form").addEventListener("submit", function (event) {
           event.preventDefault();
-          applyCatalogPriceFilter();
+          const minPrice = readCatalogPriceInput("catalog-min-price", "最低价");
+          if (!minPrice.valid) {
+            return;
+          }
+          const maxPrice = readCatalogPriceInput("catalog-max-price", "最高价");
+          if (!maxPrice.valid) {
+            return;
+          }
+          if (minPrice.value !== "" && maxPrice.value !== "" && Number(minPrice.value) > Number(maxPrice.value)) {
+            showToast("最低价不能高于最高价", "warning");
+            return;
+          }
+          state.catalogInStockOnly = Boolean(catalogFilterDraftStock);
+          state.catalogShopNumber = String(byId("catalog-shop-filter").value || "");
+          state.catalogMinPrice = minPrice.value;
+          state.catalogMaxPrice = maxPrice.value;
+          renderCatalogStockToggle();
+          closeCatalogFilter(true);
+          loadProducts({ page: 1 });
         });
         byId("catalog-in-stock-toggle").addEventListener("click", function () {
-          state.catalogInStockOnly = !state.catalogInStockOnly;
-          renderCatalogStockToggle();
-          loadProducts({ page: 1 });
+          catalogFilterDraftStock = !catalogFilterDraftStock;
+          renderCatalogStockToggle(catalogFilterDraftStock);
         });
-        byId("catalog-shop-filter").addEventListener("change", function (event) {
-          state.catalogShopNumber = String(event.target.value || "");
-          loadProducts({ page: 1 });
+        byId("catalog-reset-btn").addEventListener("click", function () {
+          catalogFilterDraftStock = false;
+          resetCatalogFilters();
+          closeCatalogFilter(true);
         });
-        byId("catalog-reset-btn").addEventListener("click", resetCatalogFilters);
         byId("catalog-prev-btn").addEventListener("click", function () {
           goToCatalogPage(Math.max(1, Number(state.catalogPage || 1) - 1));
         });
@@ -8073,6 +8591,7 @@
         });
         document.addEventListener("keydown", function (event) {
           if (event.key === "Escape") {
+            closeCatalogFilter(true);
             closeAiDrawer();
             closeReviewModal();
             closeAuthModal();
@@ -8112,7 +8631,9 @@
           loadProductDetail(initialProductId);
         }
         if (!state.token && !state.guest) {
-          openAuthModal("login");
+          state.guest = true;
+          sessionStorage.setItem(GUEST_KEY, "1");
+          renderAuthState();
         }
         window.setInterval(function () {
           if (!document.hidden && isAdmin()) {
